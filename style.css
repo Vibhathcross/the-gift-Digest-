@@ -582,18 +582,18 @@ html, body {
 }
 
 .cosmic-overlay {
-    background: linear-gradient(180deg, rgba(20, 10, 35, 0.1) 30%, rgba(25, 12, 40, 0.8) 100%) !important;
+    background: linear-gradient(180deg, rgba(28, 16, 10, 0.04) 45%, rgba(36, 20, 12, 0.42) 100%) !important;
 }
 
 .cosmic-badge {
     position: absolute;
     top: 12px;
     right: 12px;
-    background: rgba(20, 10, 30, 0.75);
+    background: rgba(38, 22, 14, 0.76);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(230, 190, 110, 0.7);
-    color: #f7d58b;
+    border: 1px solid rgba(235, 200, 142, 0.65);
+    color: #f8e2b5;
     font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.08em;
