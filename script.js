@@ -9,7 +9,7 @@ const GITHUB_REPO = "the-gift-Digest-";
 // Section definitions with display names and mapped GitHub folder names
 const SECTIONS = {
     colophon: {
-        title: "Colophon",
+        title: "Monthly Colophon",
         folder: "colophon",
         sortByMonth: true,
         // Local fallback list in case GitHub API is offline or rate-limited
