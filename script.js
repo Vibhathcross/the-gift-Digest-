@@ -124,6 +124,14 @@ function setupEventListeners() {
     // Cosmic Book Back button
     if (btnBookBack) {
         btnBookBack.addEventListener('click', () => {
+            if (textAnimationTimer) {
+                clearTimeout(textAnimationTimer);
+                textAnimationTimer = null;
+            }
+            if (Array.isArray(window._inkTimers)) {
+                window._inkTimers.forEach(t => clearTimeout(t));
+                window._inkTimers = [];
+            }
             switchScreen(bookScreen, sectionsScreen);
             currentSectionKey = null;
             try {
@@ -598,96 +606,88 @@ function openCosmicBook() {
     } catch (e) {}
 }
 
-function renderBookFolio(pageIndex, isFlippingForward = true) {
+function renderBookFolio(pageIndex) {
     const stack = bookPagesStack || document.getElementById('book-pages-stack');
     if (!stack) return;
     const page = COSMIC_PAGES[pageIndex];
     if (!page) return;
 
-    isBookFlipping = true;
+    // Cancel any previous word reveal timers so rapid taps stay crisp
+    if (textAnimationTimer) {
+        clearTimeout(textAnimationTimer);
+        textAnimationTimer = null;
+    }
+    if (Array.isArray(window._inkTimers)) {
+        window._inkTimers.forEach(t => clearTimeout(t));
+    }
+    window._inkTimers = [];
 
-    // Play celestial chime
+    isBookFlipping = true;
     playPageChime();
 
-    // Prepare new folio HTML
-    const folioEl = document.createElement('div');
-    folioEl.className = 'book-folio';
-
-    // Format paragraphs with dynamic word spans
+    // Format paragraphs with soft ink-reveal word spans
     const paragraphsHtml = page.paragraphs.map((p, pIdx) => {
-        const words = p.split(' ');
+        const words = p.trim().split(/\s+/);
         let wordsHtml = '';
         if (pIdx === 0 && words.length > 0) {
             const firstWord = words[0];
             const firstLetter = firstWord.charAt(0);
             const restOfFirstWord = firstWord.slice(1);
-            wordsHtml += `<span class="drop-cap">${firstLetter}</span><span class="magic-word">${restOfFirstWord} </span>`;
+            wordsHtml += `<span class="letter-drop-cap">${firstLetter}</span><span class="ink-word">${restOfFirstWord}</span> `;
             for (let i = 1; i < words.length; i++) {
-                wordsHtml += `<span class="magic-word">${words[i]} </span>`;
+                wordsHtml += `<span class="ink-word">${words[i]}</span> `;
             }
         } else {
-            wordsHtml = words.map(w => `<span class="magic-word">${w} </span>`).join('');
+            wordsHtml = words.map(w => `<span class="ink-word">${w}</span>`).join(' ');
         }
         return `<p>${wordsHtml}</p>`;
     }).join('');
 
-    folioEl.innerHTML = `
-        <div class="page-ornate-border"></div>
-        <div class="book-spine-divider"></div>
-        
-        <!-- Left Folio Wing (Illuminated Manuscript Sentence) -->
-        <div class="folio-wing wing-left">
-            <div class="left-manuscript-wrap">
-                <div class="manuscript-seal-wrap">
-                    <div class="manuscript-seal">${page.seal}</div>
-                    <div class="seal-rays">✧ ✦ ✧</div>
-                </div>
-                <div class="left-poetic-sentence">${page.caption}</div>
-                <div class="left-ornament-line">✦ ··· ✧ ··· ✦</div>
-                <div class="left-whisper-text">A celestial chapter of our love</div>
-            </div>
-        </div>
+    const quoteWordsHtml = page.accentQuote
+        .trim()
+        .split(/\s+/)
+        .map(w => `<span class="ink-word">${w}</span>`)
+        .join(' ');
 
-        <!-- Right Folio Wing (Illuminated Story & Prominent Headings) -->
-        <div class="folio-wing wing-right">
-            <div class="right-page-content">
-                <div class="chapter-badge">✦ CHAPTER ${page.chapterNum} ✦</div>
-                <h2 class="chapter-title">${page.chapterTitle}</h2>
-                <div class="parchment-divider">✧ ✦ ✧</div>
-                <div class="narrative-body" id="current-narrative">
-                    ${paragraphsHtml}
-                    <div class="cosmic-quote-accent">
-                        "${page.accentQuote}"
-                    </div>
-                </div>
-            </div>
+    const pageEl = document.createElement('div');
+    pageEl.className = 'letter-page';
+    pageEl.innerHTML = `
+        <div class="letter-chapter-num">Chapter ${page.chapterNum}</div>
+        <h2 class="letter-chapter-title">${page.chapterTitle}</h2>
+        <div class="letter-divider">· ✦ ·</div>
+        <div class="letter-body">
+            ${paragraphsHtml}
+            <div class="letter-quote">“${quoteWordsHtml}”</div>
         </div>
+        <div class="letter-flourish">✦</div>
     `;
 
-    const existingFolios = bookPagesStack.querySelectorAll('.book-folio');
-    if (existingFolios.length > 0) {
-        const oldFolio = existingFolios[existingFolios.length - 1];
-        oldFolio.classList.remove('active');
-        oldFolio.classList.add(isFlippingForward ? 'flipping-next' : 'flipping-prev');
-        
-        bookPagesStack.appendChild(folioEl);
-        
-        setTimeout(() => {
-            folioEl.classList.add('active');
-            oldFolio.remove();
-            isBookFlipping = false;
-            triggerNarrativeAnimation(folioEl.querySelector('.narrative-body'));
-        }, 550);
+    // Fade out existing text smoothly — background image never moves!
+    const existingPages = stack.querySelectorAll('.letter-page');
+    const mountNewPage = () => {
+        stack.appendChild(pageEl);
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                pageEl.classList.add('active');
+                triggerNarrativeAnimation(pageEl);
+                isBookFlipping = false;
+            });
+        });
+    };
+
+    if (existingPages.length > 0) {
+        existingPages.forEach(oldPage => {
+            oldPage.classList.remove('active');
+            oldPage.classList.add('exiting');
+        });
+        textAnimationTimer = setTimeout(() => {
+            existingPages.forEach(oldPage => oldPage.remove());
+            mountNewPage();
+        }, 380);
     } else {
-        bookPagesStack.appendChild(folioEl);
-        setTimeout(() => {
-            folioEl.classList.add('active');
-            isBookFlipping = false;
-            triggerNarrativeAnimation(folioEl.querySelector('.narrative-body'));
-        }, 50);
+        mountNewPage();
     }
 
-    // Update folio indicators & navigation buttons
     updateBookControls();
 }
 
@@ -701,9 +701,9 @@ function updateBookControls() {
 
     if (bookBtnNext) {
         if (currentBookPage === COSMIC_PAGES.length - 1) {
-            bookBtnNext.innerHTML = `<span>Re-read Chapter I</span> <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M21.5 2v6h-6"></path><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>`;
+            bookBtnNext.innerHTML = `<span>Read Again</span> <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6"></path><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>`;
         } else {
-            bookBtnNext.innerHTML = `<span>Turn Page</span> <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
+            bookBtnNext.innerHTML = `<span>Next Page</span> <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
         }
     }
 }
@@ -712,48 +712,56 @@ function handleBookNext() {
     if (isBookFlipping) return;
     if (currentBookPage < COSMIC_PAGES.length - 1) {
         currentBookPage++;
-        renderBookFolio(currentBookPage, true);
+        renderBookFolio(currentBookPage);
     } else {
-        // Replay from Chapter I
         currentBookPage = 0;
-        renderBookFolio(0, true);
+        renderBookFolio(0);
     }
 }
 
 function handleBookPrev() {
     if (isBookFlipping || currentBookPage <= 0) return;
     currentBookPage--;
-    renderBookFolio(currentBookPage, false);
+    renderBookFolio(currentBookPage);
 }
 
-function triggerNarrativeAnimation(narrativeEl) {
-    if (!narrativeEl) return;
-    if (textAnimationTimer) {
-        clearInterval(textAnimationTimer);
-        textAnimationTimer = null;
-    }
-
-    const words = narrativeEl.querySelectorAll('.magic-word');
+function triggerNarrativeAnimation(pageEl) {
+    if (!pageEl) return;
+    const dropCap = pageEl.querySelector('.letter-drop-cap');
+    const words = pageEl.querySelectorAll('.ink-word');
+    const flourish = pageEl.querySelector('.letter-flourish');
     if (!words.length) return;
 
-    let index = 0;
-    textAnimationTimer = setInterval(() => {
-        if (index < words.length) {
-            const w = words[index];
-            w.classList.add('revealed', 'sparkle');
-            setTimeout(() => w.classList.remove('sparkle'), 450);
-            index++;
-        } else {
-            clearInterval(textAnimationTimer);
-            textAnimationTimer = null;
-        }
-    }, 38);
+    window._inkTimers = window._inkTimers || [];
 
-    // Instant reveal on tap
-    narrativeEl.onclick = () => {
-        clearInterval(textAnimationTimer);
-        textAnimationTimer = null;
+    const startDelay = 280;
+    const stepMs = 46; // soft, poetic writing pace
+
+    if (dropCap) {
+        window._inkTimers.push(setTimeout(() => dropCap.classList.add('revealed'), startDelay - 60));
+    }
+
+    words.forEach((word, i) => {
+        const timer = setTimeout(() => {
+            word.classList.add('revealed');
+        }, startDelay + i * stepMs);
+        window._inkTimers.push(timer);
+    });
+
+    if (flourish) {
+        const endTimer = setTimeout(() => {
+            flourish.classList.add('revealed');
+        }, startDelay + words.length * stepMs + 120);
+        window._inkTimers.push(endTimer);
+    }
+
+    // Tap anywhere inside the letter to gently reveal all remaining words immediately
+    pageEl.onclick = () => {
+        window._inkTimers.forEach(t => clearTimeout(t));
+        window._inkTimers = [];
+        if (dropCap) dropCap.classList.add('revealed');
         words.forEach(w => w.classList.add('revealed'));
+        if (flourish) flourish.classList.add('revealed');
     };
 }
 
@@ -799,7 +807,7 @@ function playPageChime() {
     }
 }
 
-// Cosmic Starlight & Shooting Star Animation
+// Soft Golden Dust Motes drifting across the warm vintage letter
 function initCosmicStars() {
     const canvas = document.getElementById('cosmic-book-canvas');
     if (!canvas) return;
@@ -813,81 +821,53 @@ function initCosmicStars() {
         height = canvas.height = window.innerHeight;
     });
 
-    const stars = [];
-    const starCount = window.innerWidth < 600 ? 55 : 95;
+    const motes = [];
+    const moteCount = window.innerWidth < 600 ? 28 : 48;
 
-    for (let i = 0; i < starCount; i++) {
-        stars.push({
+    for (let i = 0; i < moteCount; i++) {
+        motes.push({
             x: Math.random() * width,
             y: Math.random() * height,
-            radius: Math.random() * 1.6 + 0.5,
-            alpha: Math.random() * 0.8 + 0.2,
-            speed: Math.random() * 0.02 + 0.005,
-            color: Math.random() > 0.4 ? 'rgba(255, 235, 190,' : (Math.random() > 0.5 ? 'rgba(220, 190, 255,' : 'rgba(255, 190, 210,')
+            radius: Math.random() * 1.9 + 0.6,
+            alpha: Math.random() * 0.48 + 0.14,
+            speedY: Math.random() * 0.22 + 0.08,
+            driftPhase: Math.random() * Math.PI * 2,
+            driftAmp: Math.random() * 0.35 + 0.12,
+            pulseSpeed: Math.random() * 0.0018 + 0.0008,
+            color: Math.random() > 0.35 ? 'rgba(248, 224, 174,' : 'rgba(255, 240, 215,'
         });
     }
 
-    let shootingStar = null;
-
-    function triggerShootingStar() {
-        shootingStar = {
-            x: Math.random() * width * 0.7,
-            y: Math.random() * (height * 0.4),
-            length: Math.random() * 80 + 50,
-            speed: Math.random() * 7 + 9,
-            alpha: 1.0,
-            angle: Math.PI / 4 + (Math.random() - 0.5) * 0.2
-        };
-    }
-
-    setInterval(() => {
-        if (!shootingStar && Math.random() > 0.35) {
-            triggerShootingStar();
-        }
-    }, 4500);
-
-    function animateCosmic() {
+    function animateDust(time) {
         if (!bookScreen || !bookScreen.classList.contains('active')) {
-            requestAnimationFrame(animateCosmic);
+            requestAnimationFrame(animateDust);
             return;
         }
 
         ctx.clearRect(0, 0, width, height);
 
-        // Draw stars
-        stars.forEach(s => {
-            s.alpha += Math.sin(Date.now() * s.speed) * 0.015;
-            const clampedAlpha = Math.max(0.1, Math.min(0.95, s.alpha));
-            ctx.fillStyle = `${s.color} ${clampedAlpha})`;
+        motes.forEach(m => {
+            m.y -= m.speedY;
+            m.x += Math.sin(time * 0.0006 + m.driftPhase) * m.driftAmp;
+
+            if (m.y < -10) {
+                m.y = height + 10;
+                m.x = Math.random() * width;
+            }
+            if (m.x < -10) m.x = width + 10;
+            if (m.x > width + 10) m.x = -10;
+
+            const twinkle = 0.65 + 0.35 * Math.sin(time * m.pulseSpeed + m.driftPhase);
+            const alpha = m.alpha * twinkle;
+
+            ctx.fillStyle = `${m.color} ${alpha})`;
             ctx.beginPath();
-            ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+            ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
             ctx.fill();
         });
 
-        // Draw shooting star
-        if (shootingStar) {
-            ctx.save();
-            ctx.strokeStyle = `rgba(255, 230, 180, ${shootingStar.alpha})`;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.moveTo(shootingStar.x, shootingStar.y);
-            const tailX = shootingStar.x - Math.cos(shootingStar.angle) * shootingStar.length;
-            const tailY = shootingStar.y - Math.sin(shootingStar.angle) * shootingStar.length;
-            ctx.lineTo(tailX, tailY);
-            ctx.stroke();
-            ctx.restore();
-
-            shootingStar.x += Math.cos(shootingStar.angle) * shootingStar.speed;
-            shootingStar.y += Math.sin(shootingStar.angle) * shootingStar.speed;
-            shootingStar.alpha -= 0.025;
-
-            if (shootingStar.alpha <= 0 || shootingStar.x > width || shootingStar.y > height) {
-                shootingStar = null;
-            }
-        }
-
-        requestAnimationFrame(animateCosmic);
+        requestAnimationFrame(animateDust);
     }
 
-    animateCosmic();
+    requestAnimationFrame(animateDust);
 }
