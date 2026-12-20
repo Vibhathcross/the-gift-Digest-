@@ -39,6 +39,8 @@ let currentSectionKey = null;
 let currentImages = [];
 let currentIndex = 0;
 let isTransitioning = false;
+let isOpeningEnvelope = false;
+let imageLoadToken = 0;
 
 // DOM Elements
 const introScreen = document.getElementById('intro-screen');
@@ -62,6 +64,8 @@ const iconReplay = document.getElementById('icon-replay');
 const categoryTitleEl = document.getElementById('gallery-category-title');
 const currentIndexEl = document.getElementById('current-index');
 const totalCountEl = document.getElementById('total-count');
+const galleryProgressWrap = document.getElementById('gallery-counter');
+const galleryProgressFill = document.getElementById('gallery-progress-fill');
 
 // Cosmic Book Elements
 const btnBookBack = document.getElementById('btn-book-back');
@@ -108,14 +112,33 @@ function checkDirectRoute() {
 
 // Setup event listeners
 function setupEventListeners() {
-    // Intro screen button -> Switch to Fullscreen & Open Sections screen
+    // Intro wax seal -> Break open envelope, enter fullscreen & reveal collections
     btnStart.addEventListener('click', () => {
+        if (isOpeningEnvelope) return;
+        isOpeningEnvelope = true;
         requestFullScreen();
-        switchScreen(introScreen, sectionsScreen);
+        playPageChime();
+        introScreen.classList.add('opening');
+
+        setTimeout(() => {
+            introScreen.classList.remove('active');
+            sectionsScreen.classList.add('active');
+        }, 560);
+
+        setTimeout(() => {
+            introScreen.classList.remove('opening');
+            isOpeningEnvelope = false;
+        }, 1250);
     });
 
     // Back to sections button
     btnBack.addEventListener('click', () => {
+        imageLoadToken++;
+        isTransitioning = false;
+        loadingSpinner.classList.add('hidden');
+        if (galleryProgressWrap) {
+            galleryProgressWrap.classList.remove('is-loading');
+        }
         switchScreen(galleryScreen, sectionsScreen);
         navControls.classList.add('hidden');
         currentSectionKey = null;
@@ -284,6 +307,11 @@ async function openSection(sectionKey) {
     switchScreen(sectionsScreen, galleryScreen);
     navControls.classList.remove('hidden');
     loadingSpinner.classList.remove('hidden');
+    if (galleryProgressWrap) {
+        galleryProgressWrap.classList.add('is-loading');
+        galleryProgressWrap.classList.remove('has-progress');
+    }
+    if (galleryProgressFill) galleryProgressFill.style.width = '0%';
     imgActive.classList.remove('active');
     imgNext.classList.remove('active');
 
@@ -291,7 +319,6 @@ async function openSection(sectionKey) {
     currentImages = await fetchImagesFromGitHub(section.folder, section.fallbackImages, {
         sortByMonth: Boolean(section.sortByMonth)
     });
-    loadingSpinner.classList.add('hidden');
 
     totalCountEl.textContent = currentImages.length;
     currentIndex = 0;
@@ -299,6 +326,8 @@ async function openSection(sectionKey) {
     if (currentImages.length > 0) {
         showImage(0);
     } else {
+        loadingSpinner.classList.add('hidden');
+        if (galleryProgressWrap) galleryProgressWrap.classList.remove('is-loading');
         currentIndexEl.textContent = "0";
         updateControls();
     }
@@ -371,33 +400,50 @@ async function fetchImagesFromGitHub(folderName, fallbackList, options = {}) {
     return fallbackList || [];
 }
 
-// Display image at specific index with smooth fade
+// Display image at specific index with smooth fade & loading shimmer
 function showImage(newIndex) {
     if (newIndex < 0 || newIndex >= currentImages.length) return;
 
+    const token = ++imageLoadToken;
     isTransitioning = true;
     currentIndex = newIndex;
 
     const incomingImg = imgActive.classList.contains('active') ? imgNext : imgActive;
     const outgoingImg = incomingImg === imgActive ? imgNext : imgActive;
+    const targetSrc = currentImages[currentIndex];
 
-    incomingImg.src = currentImages[currentIndex];
+    // Show shimmer while the next image loads (especially helpful for large photos on mobile)
+    const shimmerTimer = setTimeout(() => {
+        if (token === imageLoadToken) {
+            loadingSpinner.classList.remove('hidden');
+        }
+    }, 120);
 
     const onImageReady = () => {
+        clearTimeout(shimmerTimer);
+        if (token !== imageLoadToken) return;
+        loadingSpinner.classList.add('hidden');
         incomingImg.classList.add('active');
         outgoingImg.classList.remove('active');
         updateControls();
 
         setTimeout(() => {
-            isTransitioning = false;
-        }, 600);
+            if (token === imageLoadToken) {
+                isTransitioning = false;
+            }
+        }, 550);
     };
 
     incomingImg.onload = onImageReady;
     incomingImg.onerror = () => {
+        clearTimeout(shimmerTimer);
+        if (token !== imageLoadToken) return;
+        loadingSpinner.classList.add('hidden');
         isTransitioning = false;
         updateControls();
     };
+
+    incomingImg.src = targetSrc;
 
     if (incomingImg.complete && incomingImg.naturalWidth > 0) {
         onImageReady();
@@ -422,19 +468,41 @@ function handlePrev() {
     showImage(currentIndex - 1);
 }
 
-// Update UI Controls & Counter
+// Update UI Controls & Rose-Gold Hairline Progress Bar
 function updateControls() {
     if (currentImages.length === 0) {
         currentIndexEl.textContent = "0";
         totalCountEl.textContent = "0";
+        if (galleryProgressWrap) {
+            galleryProgressWrap.classList.remove('has-progress', 'is-loading');
+            galleryProgressWrap.setAttribute('aria-valuemax', '0');
+            galleryProgressWrap.setAttribute('aria-valuenow', '0');
+        }
+        if (galleryProgressFill) {
+            galleryProgressFill.style.width = '0%';
+        }
         btnPrev.classList.add('hidden');
         iconArrow.classList.remove('hidden');
         iconReplay.classList.add('hidden');
         return;
     }
 
-    currentIndexEl.textContent = currentIndex + 1;
-    totalCountEl.textContent = currentImages.length;
+    const total = currentImages.length;
+    const position = currentIndex + 1;
+    const pct = Math.min(100, Math.max(0, (position / total) * 100));
+
+    currentIndexEl.textContent = position;
+    totalCountEl.textContent = total;
+
+    if (galleryProgressWrap) {
+        galleryProgressWrap.classList.remove('is-loading');
+        galleryProgressWrap.classList.add('has-progress');
+        galleryProgressWrap.setAttribute('aria-valuemax', String(total));
+        galleryProgressWrap.setAttribute('aria-valuenow', String(position));
+    }
+    if (galleryProgressFill) {
+        galleryProgressFill.style.width = `${pct}%`;
+    }
 
     // Previous button visibility
     if (currentIndex > 0) {
