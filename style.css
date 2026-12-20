@@ -816,8 +816,7 @@ html, body {
     inset: 0;
     display: flex;
     flex-direction: column;
-    justify-content: safe center;
-    padding: 0.35rem 0.25rem;
+    padding: 0.35rem 0.2rem;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -828,6 +827,11 @@ html, body {
                 transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
                 filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     text-align: center;
+}
+
+.letter-page-inner {
+    margin: auto 0;
+    width: 100%;
 }
 
 .letter-page::-webkit-scrollbar {
@@ -1122,21 +1126,21 @@ html, body {
     }
 
     .letter-chapter-title {
-        font-size: clamp(1.38rem, 6.2vw, 1.85rem);
-        margin-bottom: 0.12em;
+        font-size: clamp(1.26rem, 5.4vw, 1.7rem);
+        margin-bottom: 0.1em;
     }
 
     .letter-divider {
-        margin-bottom: 0.4em;
+        margin-bottom: 0.32em;
     }
 
     .letter-body {
-        font-size: clamp(0.92rem, 3.7vw, 1.06rem);
-        line-height: 1.46;
+        font-size: clamp(0.84rem, 3.35vw, 0.99rem);
+        line-height: 1.4;
     }
 
     .letter-body p {
-        margin-bottom: 0.5em;
+        margin-bottom: 0.42em;
     }
 
     .book-footer {

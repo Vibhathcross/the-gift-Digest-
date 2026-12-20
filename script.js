@@ -652,14 +652,16 @@ function renderBookFolio(pageIndex) {
     const pageEl = document.createElement('div');
     pageEl.className = 'letter-page';
     pageEl.innerHTML = `
-        <div class="letter-chapter-num">Chapter ${page.chapterNum}</div>
-        <h2 class="letter-chapter-title">${page.chapterTitle}</h2>
-        <div class="letter-divider">· ✦ ·</div>
-        <div class="letter-body">
-            ${paragraphsHtml}
-            <div class="letter-quote">“${quoteWordsHtml}”</div>
+        <div class="letter-page-inner">
+            <div class="letter-chapter-num">Chapter ${page.chapterNum}</div>
+            <h2 class="letter-chapter-title">${page.chapterTitle}</h2>
+            <div class="letter-divider">· ✦ ·</div>
+            <div class="letter-body">
+                ${paragraphsHtml}
+                <div class="letter-quote">“${quoteWordsHtml}”</div>
+            </div>
+            <div class="letter-flourish">✦</div>
         </div>
-        <div class="letter-flourish">✦</div>
     `;
 
     // Fade out existing text smoothly — background image never moves!
