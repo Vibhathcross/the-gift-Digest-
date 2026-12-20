@@ -11,16 +11,16 @@ const SECTIONS = {
     colophon: {
         title: "Colophon",
         folder: "colophon",
+        sortByMonth: true,
         // Local fallback list in case GitHub API is offline or rate-limited
         fallbackImages: [
-            "colophon/mnvnfg.jpeg",
-            "colophon/scary2.jpeg",
-            "colophon/scary3.jpeg",
-            "colophon/scary4.jpeg",
-            "colophon/scary6.jpeg",
-            "colophon/scary7.jpeg",
-            "colophon/WhatsApp Image 2026-10-08 at 19.28.06.jpeg",
-            "colophon/WhatsApp Image 2026-10-08 at 19.28.07.jpeg"
+            "colophon/03-march.jpeg",
+            "colophon/04-april.jpeg",
+            "colophon/05-may.jpeg",
+            "colophon/06-june.jpeg",
+            "colophon/07-july.jpeg",
+            "colophon/08-august.jpeg",
+            "colophon/09-september.jpeg"
         ]
     },
     important_memories: {
@@ -280,7 +280,9 @@ async function openSection(sectionKey) {
     imgNext.classList.remove('active');
 
     // Automatically fetch images from corresponding GitHub folder
-    currentImages = await fetchImagesFromGitHub(section.folder, section.fallbackImages);
+    currentImages = await fetchImagesFromGitHub(section.folder, section.fallbackImages, {
+        sortByMonth: Boolean(section.sortByMonth)
+    });
     loadingSpinner.classList.add('hidden');
 
     totalCountEl.textContent = currentImages.length;
@@ -294,8 +296,31 @@ async function openSection(sectionKey) {
     }
 }
 
+const MONTH_ORDER = {
+    january: 1, jan: 1,
+    february: 2, feb: 2,
+    march: 3, mar: 3,
+    april: 4, apr: 4,
+    may: 5,
+    june: 6, jun: 6,
+    july: 7, jul: 7,
+    august: 8, aug: 8,
+    september: 9, sept: 9, sep: 9,
+    october: 10, oct: 10,
+    november: 11, nov: 11,
+    december: 12, dec: 12
+};
+
+function getMonthSortKey(fileName) {
+    const match = fileName.match(/(?:^|[^a-z])(january|february|march|april|may|june|july|august|september|october|november|december|sept|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)(?:[^a-z]|$)/i);
+    if (match) {
+        return MONTH_ORDER[match[1].toLowerCase()] || 99;
+    }
+    return 99;
+}
+
 // Automatically fetch list of files from GitHub API
-async function fetchImagesFromGitHub(folderName, fallbackList) {
+async function fetchImagesFromGitHub(folderName, fallbackList, options = {}) {
     const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${folderName}`;
     const imageExtensions = /\.(jpe?g|png|webp|gif|svg)$/i;
 
@@ -307,9 +332,25 @@ async function fetchImagesFromGitHub(folderName, fallbackList) {
         const data = await response.json();
         
         if (Array.isArray(data)) {
-            const imageUrls = data
+            const seenShas = new Set();
+            let items = data
                 .filter(item => item.type === "file" && imageExtensions.test(item.name))
-                .map(item => item.download_url || encodeURI(`${folderName}/${item.name}`));
+                .filter(item => {
+                    if (!item.sha) return true;
+                    if (seenShas.has(item.sha)) return false;
+                    seenShas.add(item.sha);
+                    return true;
+                });
+
+            if (options.sortByMonth) {
+                items = items.slice().sort((a, b) => {
+                    const monthDiff = getMonthSortKey(a.name) - getMonthSortKey(b.name);
+                    if (monthDiff !== 0) return monthDiff;
+                    return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+                });
+            }
+
+            const imageUrls = items.map(item => item.download_url || encodeURI(`${folderName}/${item.name}`));
             
             if (imageUrls.length > 0) {
                 return imageUrls;
