@@ -1190,7 +1190,7 @@ function initCosmicStars() {
 // ==========================================
 const NY_LETTER_LINES = [
     { text: "My Dearest Love,", cls: "salutation" },
-    { text: "As we stand at the edge of 2026 — remembering every color of March, every laugh, every quiet glance, right down to December's last sunset —", cls: "" },
+    { text: "As we stand at the edge of 2026 — remembering every color, every laugh, every quiet glance, right down to its last golden sunset —", cls: "" },
     { text: "I realize the best part of this whole year wasn't any place we went, but having you beside me through all of it.", cls: "" },
     { text: "May 2027 bring us softer mornings, louder laughter, braver dreams, and a thousand moments that feel just like home.", cls: "" },
     { text: "Thank you for being my peace, my favorite memory, and my forever.", cls: "" },
