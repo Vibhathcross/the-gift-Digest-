@@ -20,7 +20,9 @@ const SECTIONS = {
             "colophon/06-june.jpeg",
             "colophon/07-july.jpeg",
             "colophon/08-august.jpeg",
-            "colophon/09-september.jpeg"
+            "colophon/09-september.jpeg",
+            "colophon/10-october.jpg",
+            "colophon/11-november.jpg"
         ]
     },
     important_memories: {
