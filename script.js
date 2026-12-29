@@ -15,6 +15,8 @@ const SECTIONS = {
         locked: true,
         // Local fallback list in case GitHub API is offline or rate-limited
         fallbackImages: [
+            "colophon/01-january.jpg",
+            "colophon/02-february.jpg",
             "colophon/03-march.jpeg",
             "colophon/04-april.jpeg",
             "colophon/05-may.jpeg",
@@ -1412,13 +1414,47 @@ function initNewyearPage() {
 }
 
 function initNewyearDownloadButton() {
-    const dlBtn = document.getElementById('ny-download-btn');
-    const dlLabel = document.getElementById('ny-download-label');
     const dlHint = document.getElementById('ny-download-hint');
-    if (!dlBtn || !dlLabel) return;
 
-    const videoUrl = dlBtn.getAttribute('data-video-url') || dlBtn.getAttribute('href');
-    const fileName = dlBtn.getAttribute('data-filename') || dlBtn.getAttribute('download') || 'Monthly_Colophon_2026_NewYear_2027.mp4';
+    const videoBtn = document.getElementById('ny-download-btn');
+    const videoLabel = document.getElementById('ny-download-label');
+    if (videoBtn && videoLabel) {
+        attachAssetDownloader(videoBtn, videoLabel, dlHint, {
+            mimeType: 'video/mp4',
+            shareTitle: 'Monthly Colophon 2026 & New Year 2027',
+            idleLabel: 'Save Keepsake Video',
+            preparingText: 'Downloading full HD keepsake (8.8 MB)…',
+            savedLabel: 'Video Saved ✦',
+            savedHint: 'Check your Downloads folder to watch & share',
+            iosReadyLabel: 'Tap to Save to Photos',
+            iosReadyHint: 'Ready — tap once more and pick "Save Video"',
+            iosDoneHint: 'Saved from your Share Sheet ✦',
+            fallbackHint: 'Opening video directly — tap ⋮ or Share → Save',
+            defaultFile: 'Monthly_Colophon_2026_NewYear_2027.mp4'
+        });
+    }
+
+    const collageBtn = document.getElementById('ny-collage-dl-btn');
+    if (collageBtn) {
+        attachAssetDownloader(collageBtn, null, dlHint, {
+            mimeType: 'image/png',
+            shareTitle: 'Our Year in Love — 2026 Story Collage (HD)',
+            idleLabel: '',
+            preparingText: 'Saving full-clarity Story collage (2160×3840 PNG)…',
+            savedLabel: '',
+            savedHint: 'Full-clarity Story collage saved to Downloads ✦',
+            iosReadyLabel: '',
+            iosReadyHint: 'Collage ready — tap the photo icon once more → "Save Image"',
+            iosDoneHint: 'Story collage saved from Share Sheet ✦',
+            fallbackHint: 'Opening full-HD collage — long-press or Save Image',
+            defaultFile: 'Our_Year_2026_Story_Collage_HD.png'
+        });
+    }
+}
+
+function attachAssetDownloader(dlBtn, dlLabel, dlHint, opts) {
+    const assetUrl = dlBtn.getAttribute('data-asset-url') || dlBtn.getAttribute('href');
+    const fileName = dlBtn.getAttribute('data-filename') || dlBtn.getAttribute('download') || opts.defaultFile;
     let cachedBlob = null;
     let cachedFile = null;
     let isDownloading = false;
@@ -1434,6 +1470,15 @@ function initNewyearDownloadButton() {
         }
     };
 
+    const setLabel = (text) => {
+        if (dlLabel && text) dlLabel.textContent = text;
+    };
+
+    const setProgress = (pct) => {
+        dlBtn.style.setProperty('--dl-pct', `${pct}%`);
+        dlBtn.style.setProperty('--dl-pct-num', String(pct));
+    };
+
     const triggerBlobDownload = (blob) => {
         const blobUrl = URL.createObjectURL(blob);
         const tempLink = document.createElement('a');
@@ -1447,13 +1492,13 @@ function initNewyearDownloadButton() {
         setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
     };
 
-    const fetchVideoWithProgress = async () => {
-        const res = await fetch(videoUrl, { cache: 'no-cache' });
+    const fetchWithProgress = async () => {
+        const res = await fetch(assetUrl, { cache: 'no-cache' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const total = parseInt(res.headers.get('content-length') || '0', 10);
         if (!res.body || !res.body.getReader || !total) {
-            dlLabel.textContent = 'Preparing Film…';
+            setLabel('Preparing…');
             return await res.blob();
         }
 
@@ -1467,38 +1512,34 @@ function initNewyearDownloadButton() {
             chunks.push(value);
             received += value.byteLength;
             const pct = Math.min(99, Math.round((received / total) * 100));
-            dlBtn.style.setProperty('--dl-pct', `${pct}%`);
-            dlLabel.textContent = `Saving… ${pct}%`;
+            setProgress(pct);
+            setLabel(`Saving… ${pct}%`);
+            if (!dlLabel && dlHint) dlHint.textContent = `Downloading full clarity… ${pct}%`;
         }
 
-        return new Blob(chunks, { type: 'video/mp4' });
+        return new Blob(chunks, { type: opts.mimeType });
     };
 
     dlBtn.addEventListener('click', async (e) => {
         e.preventDefault();
         if (isDownloading) return;
 
-        // If already cached on iOS and native Share Sheet supports saving video to Photos
         if (cachedFile && isIOSLike() && canShareFile(cachedFile)) {
             try {
-                await navigator.share({
-                    files: [cachedFile],
-                    title: 'Monthly Colophon 2026 & New Year 2027'
-                });
-                if (dlHint) dlHint.textContent = 'Saved from your Share Sheet ✦';
+                await navigator.share({ files: [cachedFile], title: opts.shareTitle });
+                if (dlHint) dlHint.textContent = opts.iosDoneHint;
                 return;
             } catch (err) {
                 if (err && err.name === 'AbortError') return;
-                // Fall through to standard blob download if share wasn't completed
             }
         }
 
         if (cachedBlob) {
             triggerBlobDownload(cachedBlob);
-            dlLabel.textContent = 'Saved Again ✦';
-            if (dlHint) dlHint.textContent = 'Check your Downloads folder';
+            setLabel('Saved Again ✦');
+            if (dlHint) dlHint.textContent = opts.savedHint;
             setTimeout(() => {
-                dlLabel.textContent = isIOSLike() && canShareFile(cachedFile) ? 'Tap to Save to Photos' : 'Save Keepsake Video';
+                setLabel(isIOSLike() && canShareFile(cachedFile) ? opts.iosReadyLabel : opts.idleLabel);
             }, 2200);
             return;
         }
@@ -1506,42 +1547,42 @@ function initNewyearDownloadButton() {
         isDownloading = true;
         dlBtn.classList.add('is-loading');
         dlBtn.classList.remove('is-ready');
-        dlBtn.style.setProperty('--dl-pct', '0%');
-        dlLabel.textContent = 'Preparing Film…';
-        if (dlHint) dlHint.textContent = 'Downloading full HD keepsake (7.2 MB)…';
+        setProgress(0);
+        setLabel('Preparing…');
+        if (dlHint) dlHint.textContent = opts.preparingText;
 
         try {
-            const blob = await fetchVideoWithProgress();
+            const blob = await fetchWithProgress();
             cachedBlob = blob;
             try {
-                cachedFile = new File([blob], fileName, { type: 'video/mp4' });
+                cachedFile = new File([blob], fileName, { type: opts.mimeType });
             } catch (err) {
                 cachedFile = null;
             }
 
             dlBtn.classList.remove('is-loading');
             dlBtn.classList.add('is-ready');
-            dlBtn.style.setProperty('--dl-pct', '100%');
+            setProgress(100);
 
             if (isIOSLike() && canShareFile(cachedFile)) {
-                dlLabel.textContent = 'Tap to Save to Photos';
-                if (dlHint) dlHint.textContent = 'Ready — tap once more and pick "Save Video"';
+                setLabel(opts.iosReadyLabel);
+                if (dlHint) dlHint.textContent = opts.iosReadyHint;
             } else {
                 triggerBlobDownload(blob);
-                dlLabel.textContent = 'Video Saved ✦';
-                if (dlHint) dlHint.textContent = 'Check your Downloads folder to watch & share';
+                setLabel(opts.savedLabel);
+                if (dlHint) dlHint.textContent = opts.savedHint;
                 setTimeout(() => {
-                    dlLabel.textContent = 'Save Keepsake Video';
+                    setLabel(opts.idleLabel);
                     dlBtn.classList.remove('is-ready');
                 }, 3200);
             }
         } catch (err) {
             console.warn('Blob download fallback:', err);
             dlBtn.classList.remove('is-loading', 'is-ready');
-            dlLabel.textContent = 'Save Keepsake Video';
-            if (dlHint) dlHint.textContent = 'Opening video directly — tap ⋮ or Share → Save';
+            setLabel(opts.idleLabel);
+            if (dlHint) dlHint.textContent = opts.fallbackHint;
             const fallback = document.createElement('a');
-            fallback.href = videoUrl;
+            fallback.href = assetUrl;
             fallback.download = fileName;
             fallback.target = '_blank';
             fallback.rel = 'noopener';

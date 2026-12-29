@@ -2510,16 +2510,24 @@ html, body {
     display: block;
 }
 
-.ny-download-btn {
-    position: relative;
-    overflow: hidden;
+.ny-actions-row {
     margin-top: 1.3rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.7rem;
+    flex-wrap: nowrap;
+}
+
+.ny-download-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    min-width: 228px;
-    padding: 0.65rem 1.5rem;
+    min-width: 222px;
+    padding: 0.65rem 1.45rem;
     border-radius: 999px;
     border: 1px solid rgba(232, 194, 140, 0.5);
     background: rgba(42, 18, 28, 0.78);
@@ -2532,6 +2540,46 @@ html, body {
     text-decoration: none;
     cursor: pointer;
     transition: all 0.3s ease;
+}
+
+.ny-icon-dl-btn {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(232, 194, 140, 0.52);
+    background: rgba(42, 18, 28, 0.78);
+    color: #f6e2c2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.ny-icon-dl-btn:hover {
+    background: linear-gradient(135deg, #862c3e, #b8884c);
+    border-color: #f8dda8;
+    color: #fffaf0;
+    transform: translateY(-2px);
+}
+
+.ny-icon-dl-btn.is-loading {
+    pointer-events: none;
+    border-color: rgba(242, 206, 148, 0.85);
+    background: conic-gradient(
+        rgba(186, 134, 72, 0.9) calc(var(--dl-pct-num, 0) * 1%),
+        rgba(42, 18, 28, 0.9) 0%
+    );
+    transform: none;
+}
+
+.ny-icon-dl-btn.is-ready {
+    border-color: rgba(246, 218, 168, 0.95);
+    background: linear-gradient(135deg, rgba(134, 44, 62, 0.92), rgba(184, 136, 76, 0.88));
+    color: #fffaf0;
 }
 
 .ny-download-btn:hover {
@@ -2632,9 +2680,20 @@ html, body {
     transform: none !important;
 }
 
-.section-card.is-locked .card-name,
+.section-card.is-locked .card-name {
+    filter: blur(7px);
+    opacity: 0.42;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+}
+
 .section-card.is-locked .card-desc {
-    opacity: 0.65;
+    filter: blur(5px);
+    opacity: 0.36;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
 }
 
 .card-lock-veil {
