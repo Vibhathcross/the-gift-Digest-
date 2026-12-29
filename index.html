@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2.5">
+    <link rel="stylesheet" href="style.css?v=2.7">
 </head>
 <body>
 
@@ -121,47 +121,87 @@
         <section id="sections-screen" class="screen">
             <div class="sections-header">
                 <h2 class="sections-title">Memory Collections</h2>
-                <p class="sections-subtitle">Select a chapter to explore</p>
+                <p class="sections-subtitle">Only Newyear Fantasy is open tonight</p>
             </div>
 
             <div class="cards-grid">
-                <!-- Card 1: Monthly Colophon -->
-                <div class="section-card" data-section="colophon">
+                <!-- Card 1: Monthly Colophon (Locked) -->
+                <div class="section-card is-locked" data-section="colophon" aria-disabled="true" tabindex="-1">
                     <div class="card-image-wrap">
                         <img src="images/colophon_cover.jpg" alt="Monthly Colophon Collection" class="card-cover">
                         <div class="card-overlay"></div>
+                        <div class="card-lock-veil" aria-hidden="true">
+                            <span class="card-lock-ring">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                                </svg>
+                            </span>
+                            <span class="card-lock-label">Sealed</span>
+                        </div>
                     </div>
                     <div class="card-info">
                         <h3 class="card-name">Monthly Colophon</h3>
                         <p class="card-desc">Words, reflections & thoughts</p>
-                        <span class="card-pill">Open Collection &rarr;</span>
+                        <span class="card-pill locked-pill">Sealed</span>
                     </div>
                 </div>
 
-                <!-- Card 2: Important Memories -->
-                <div class="section-card" data-section="important_memories">
+                <!-- Card 2: Important Memories (Locked) -->
+                <div class="section-card is-locked" data-section="important_memories" aria-disabled="true" tabindex="-1">
                     <div class="card-image-wrap">
                         <img src="images/memories_cover.jpg" alt="Important Memories Collection" class="card-cover">
                         <div class="card-overlay"></div>
+                        <div class="card-lock-veil" aria-hidden="true">
+                            <span class="card-lock-ring">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                                </svg>
+                            </span>
+                            <span class="card-lock-label">Sealed</span>
+                        </div>
                     </div>
                     <div class="card-info">
                         <h3 class="card-name">Important Memories</h3>
                         <p class="card-desc">Milestones & precious moments</p>
-                        <span class="card-pill">Open Collection &rarr;</span>
+                        <span class="card-pill locked-pill">Sealed</span>
                     </div>
                 </div>
 
-                <!-- Card 3: The Cosmic Love Edition -->
-                <div class="section-card cosmic-card" id="card-cosmic" data-section="cosmic_love">
+                <!-- Card 3: The Cosmic Love Edition (Locked) -->
+                <div class="section-card cosmic-card is-locked" id="card-cosmic" data-section="cosmic_love" aria-disabled="true" tabindex="-1">
                     <div class="card-image-wrap">
                         <img src="images/cosmic_cover.jpg?v=2.2" alt="The Cosmic Love Edition" class="card-cover">
                         <div class="card-overlay cosmic-overlay"></div>
-                        <span class="cosmic-badge">✦ Fantasy Book</span>
+                        <div class="card-lock-veil" aria-hidden="true">
+                            <span class="card-lock-ring">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                                </svg>
+                            </span>
+                            <span class="card-lock-label">Sealed</span>
+                        </div>
                     </div>
                     <div class="card-info">
                         <h3 class="card-name">The Cosmic Love</h3>
                         <p class="card-desc">An enchanted fantasy book of our celestial journey</p>
-                        <span class="card-pill cosmic-pill" id="btn-open-cosmic">Open Book &rarr;</span>
+                        <span class="card-pill locked-pill" id="btn-open-cosmic">Sealed</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Newyear Fantasy (Unlocked) -->
+                <div class="section-card newyear-card is-featured" id="card-newyear" data-section="newyear_fantasy">
+                    <div class="card-image-wrap">
+                        <img src="images/newyear_cover.jpg?v=2.6" alt="Newyear Fantasy 2027" class="card-cover">
+                        <div class="card-overlay newyear-overlay"></div>
+                        <span class="newyear-badge">✦ Open Now</span>
+                    </div>
+                    <div class="card-info">
+                        <h3 class="card-name">Newyear Fantasy</h3>
+                        <p class="card-desc">A sealed letter, a wish & our 2026 film</p>
+                        <span class="card-pill newyear-pill" id="btn-open-newyear">Enter &rarr;</span>
                     </div>
                 </div>
             </div>
@@ -276,6 +316,132 @@
             <div id="book-tap-next" class="book-tap-zone right-tap" aria-label="Next Letter Page"></div>
         </section>
 
+        <!-- 5. Newyear Fantasy — Dedicated 2027 Wishing Experience -->
+        <section id="newyear-screen" class="screen">
+            <canvas id="newyear-canvas" aria-hidden="true"></canvas>
+            <div class="ny-vignette" aria-hidden="true"></div>
+
+            <!-- Fixed Top Header -->
+            <header class="ny-header">
+                <button id="btn-ny-back" class="back-btn cosmic-back-btn" aria-label="Back to Collections">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Collections</span>
+                </button>
+                <div class="ny-header-title">
+                    <span class="star-icon">✦</span> Newyear Fantasy <span class="star-icon">✦</span>
+                </div>
+                <button id="btn-ny-sound" class="cosmic-sound-btn" aria-label="Toggle Sound" title="Soft Chimes">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Scrollable Romantic Experience -->
+            <div class="ny-scroll" id="ny-scroll">
+                <div class="ny-inner">
+
+                    <!-- Hero New Year Wish -->
+                    <div class="ny-hero">
+                        <p class="ny-eyebrow">Midnight &nbsp;•&nbsp; December 31, 2026</p>
+                        <h1 class="ny-hero-title">Happy New Year</h1>
+                        <div class="ny-year-display">2027</div>
+                        <div class="ny-divider" aria-hidden="true"><span>✦</span></div>
+                        <p class="ny-hero-sub">Ten chapters behind us, a lifetime waiting ahead</p>
+                    </div>
+
+                    <!-- Act 1: Interactive Sealed Envelope -->
+                    <div class="ny-section" id="ny-envelope-stage">
+                        <button type="button" id="ny-envelope-btn" class="ny-envelope" aria-label="Tap wax seal to open New Year letter">
+                            <div class="ny-env-back"></div>
+                            <div class="ny-env-letter-peek">
+                                <span>For You</span>
+                            </div>
+                            <div class="ny-env-front"></div>
+                            <div class="ny-env-flap" id="ny-env-flap"></div>
+                            <div class="ny-env-seal" id="ny-env-seal">
+                                <span class="ny-seal-glow"></span>
+                                <span class="ny-seal-disc">
+                                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.35">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                </span>
+                            </div>
+                        </button>
+                        <p class="ny-env-hint" id="ny-env-hint">Tap the seal to open your letter</p>
+                    </div>
+
+                    <!-- Act 2: Handwritten-Style Line-by-Line Typing Letter -->
+                    <article class="ny-letter-card hidden-section" id="ny-letter-card" title="Tap to reveal full note">
+                        <div class="ny-letter-border"></div>
+                        <p class="ny-letter-date">New Year's Eve &nbsp;·&nbsp; 2026 → 2027</p>
+                        <div class="ny-letter-lines" id="ny-letter-lines"></div>
+                        <p class="ny-letter-tap-hint" id="ny-letter-tap-hint">Tap the note to reveal all lines</p>
+                    </article>
+
+                    <!-- Act 3: Playful "Will you spend 2027 with me?" -->
+                    <section class="ny-question-card hidden-section" id="ny-question-card">
+                        <p class="ny-q-eyebrow">One small question</p>
+                        <h2 class="ny-q-title">Will you spend 2027 with me?</h2>
+                        <p class="ny-q-tease" id="ny-q-tease"></p>
+
+                        <div class="ny-btn-arena" id="ny-btn-arena">
+                            <button type="button" id="ny-btn-yes" class="ny-btn-yes">Yes</button>
+                            <button type="button" id="ny-btn-no" class="ny-btn-no">No</button>
+                        </div>
+
+                        <div class="ny-yes-result hidden" id="ny-yes-result">
+                            <p class="ny-yes-title">I knew you'd say yes</p>
+                            <p class="ny-yes-sub">Here's to every laugh, late walk, and sunset we'll share in 2027 ✦</p>
+                        </div>
+                    </section>
+
+                    <!-- Act 4: Beautiful Vertical Cinema Player for 2026 Colophon Film -->
+                    <section class="ny-video-section" id="ny-video-section">
+                        <p class="ny-video-eyebrow">Our Year in Motion</p>
+                        <h2 class="ny-video-title">Monthly Colophon Film</h2>
+                        <p class="ny-video-sub">March &mdash; December 2026 &nbsp;·&nbsp; With a New Year Wish</p>
+
+                        <div class="ny-cinema-frame">
+                            <div class="ny-cinema-glow" aria-hidden="true"></div>
+                            <div class="ny-cinema-bezel">
+                                <span class="ny-corner tl" aria-hidden="true"></span>
+                                <span class="ny-corner tr" aria-hidden="true"></span>
+                                <span class="ny-corner bl" aria-hidden="true"></span>
+                                <span class="ny-corner br" aria-hidden="true"></span>
+                                <video
+                                    id="ny-video"
+                                    class="ny-video"
+                                    controls
+                                    playsinline
+                                    preload="metadata"
+                                    poster="images/newyear_cover.jpg?v=2.6"
+                                >
+                                    <source src="media/newyear_fantasy.mp4?v=2.7" type="video/mp4">
+                                    Your browser does not support video playback.
+                                </video>
+                            </div>
+                        </div>
+
+                        <a class="ny-download-btn" href="media/newyear_fantasy.mp4?v=2.7" download="Monthly_Colophon_2026_NewYear_2027.mp4">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Save Keepsake Video</span>
+                        </a>
+                    </section>
+
+                    <footer class="ny-footer-note">✦ &nbsp; Sealed with love for 2027 &nbsp; ✦</footer>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- Floating Navigation Controls in Gallery -->
@@ -301,6 +467,9 @@
         </button>
     </nav>
 
-    <script src="script.js?v=2.5"></script>
+    <!-- Subtle Sealed Collection Notice -->
+    <div id="sealed-toast" class="sealed-toast" role="status" aria-live="polite"></div>
+
+    <script src="script.js?v=2.7"></script>
 </body>
 </html>

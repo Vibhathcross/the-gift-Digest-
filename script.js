@@ -12,6 +12,7 @@ const SECTIONS = {
         title: "Monthly Colophon",
         folder: "colophon",
         sortByMonth: true,
+        locked: true,
         // Local fallback list in case GitHub API is offline or rate-limited
         fallbackImages: [
             "colophon/03-march.jpeg",
@@ -29,11 +30,18 @@ const SECTIONS = {
     important_memories: {
         title: "Important Memories",
         folder: "important_memories",
+        locked: true,
         fallbackImages: []
     },
     cosmic_love: {
         title: "The Cosmic Love Edition",
-        isBook: true
+        isBook: true,
+        locked: true
+    },
+    newyear_fantasy: {
+        title: "Newyear Fantasy",
+        isNewyear: true,
+        locked: false
     }
 };
 
@@ -50,6 +58,7 @@ const introScreen = document.getElementById('intro-screen');
 const sectionsScreen = document.getElementById('sections-screen');
 const galleryScreen = document.getElementById('gallery-screen');
 const bookScreen = document.getElementById('book-screen');
+const newyearScreen = document.getElementById('newyear-screen');
 const navControls = document.getElementById('nav-controls');
 
 const btnStart = document.getElementById('btn-start');
@@ -254,23 +263,69 @@ window.addEventListener('hashchange', () => {
     }
 });
 
-// Check if URL has a direct link to a section (e.g. #cosmic or ?section=cosmic)
+let sealedToastTimer = null;
+function showSealedToast(message = "This chapter is sealed — open Newyear Fantasy ✦") {
+    const toast = document.getElementById('sealed-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('visible');
+    if (sealedToastTimer) clearTimeout(sealedToastTimer);
+    sealedToastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+    }, 2800);
+}
+
+// Check if URL has a direct link to a section (e.g. #newyear)
 function checkDirectRoute() {
     const hash = (window.location.hash || '').toLowerCase();
     const params = new URLSearchParams(window.location.search);
     const sectionParam = (params.get('section') || '').toLowerCase();
 
+    const showLockedFallback = () => {
+        [introScreen, galleryScreen, bookScreen, newyearScreen].forEach(s => {
+            if (s) s.classList.remove('active');
+        });
+        if (sectionsScreen) sectionsScreen.classList.add('active');
+        try {
+            if (window.location.hash) {
+                history.replaceState(null, '', window.location.pathname);
+            }
+        } catch (e) {}
+        showSealedToast();
+    };
+
     if (hash === '#cosmic' || hash === '#cosmic_love' || sectionParam === 'cosmic' || sectionParam === 'cosmic_love') {
-        if (introScreen) introScreen.classList.remove('active');
-        if (sectionsScreen) sectionsScreen.classList.remove('active');
-        if (galleryScreen) galleryScreen.classList.remove('active');
+        if (SECTIONS.cosmic_love.locked) {
+            showLockedFallback();
+            return;
+        }
+        [introScreen, sectionsScreen, galleryScreen, newyearScreen].forEach(s => {
+            if (s) s.classList.remove('active');
+        });
         openCosmicBook();
     } else if (hash === '#colophon' || sectionParam === 'colophon') {
-        if (introScreen) introScreen.classList.remove('active');
+        if (SECTIONS.colophon.locked) {
+            showLockedFallback();
+            return;
+        }
+        [introScreen, bookScreen, newyearScreen].forEach(s => {
+            if (s) s.classList.remove('active');
+        });
         openSection('colophon');
     } else if (hash === '#memories' || hash === '#important_memories' || sectionParam === 'important_memories' || sectionParam === 'memories') {
-        if (introScreen) introScreen.classList.remove('active');
+        if (SECTIONS.important_memories.locked) {
+            showLockedFallback();
+            return;
+        }
+        [introScreen, bookScreen, newyearScreen].forEach(s => {
+            if (s) s.classList.remove('active');
+        });
         openSection('important_memories');
+    } else if (hash === '#newyear' || hash === '#newyear_fantasy' || sectionParam === 'newyear' || sectionParam === 'newyear_fantasy') {
+        [introScreen, sectionsScreen, galleryScreen, bookScreen].forEach(s => {
+            if (s) s.classList.remove('active');
+        });
+        openNewyearFantasy();
     }
 }
 
@@ -339,6 +394,8 @@ function setupEventListeners() {
         btnSoundToggle.addEventListener('click', () => {
             isSoundMuted = !isSoundMuted;
             btnSoundToggle.classList.toggle('muted', isSoundMuted);
+            const nySoundBtn = document.getElementById('btn-ny-sound');
+            if (nySoundBtn) nySoundBtn.classList.toggle('muted', isSoundMuted);
         });
     }
 
@@ -346,24 +403,23 @@ function setupEventListeners() {
     document.querySelectorAll('.section-card').forEach(card => {
         card.addEventListener('click', () => {
             const sectionKey = card.getAttribute('data-section');
-            if (sectionKey && SECTIONS[sectionKey]) {
-                openSection(sectionKey);
+            const section = sectionKey && SECTIONS[sectionKey];
+            if (!section) return;
+            if (section.locked) {
+                triggerShake(card);
+                showSealedToast(`${section.title} is sealed — open Newyear Fantasy ✦`);
+                return;
             }
+            openSection(sectionKey);
         });
     });
 
-    // Direct event listener for Cosmic Card and Open Book button
-    const cardCosmic = document.getElementById('card-cosmic');
-    if (cardCosmic) {
-        cardCosmic.addEventListener('click', (e) => {
-            openSection('cosmic_love');
-        });
-    }
-    const btnOpenCosmic = document.getElementById('btn-open-cosmic');
-    if (btnOpenCosmic) {
-        btnOpenCosmic.addEventListener('click', (e) => {
+    // Direct event listener for Newyear Fantasy button
+    const btnOpenNewyear = document.getElementById('btn-open-newyear');
+    if (btnOpenNewyear) {
+        btnOpenNewyear.addEventListener('click', (e) => {
             e.stopPropagation();
-            openSection('cosmic_love');
+            openSection('newyear_fantasy');
         });
     }
 
@@ -395,6 +451,11 @@ function setupEventListeners() {
                 handleBookPrev();
             } else if (e.key === 'Escape') {
                 btnBookBack.click();
+            }
+        } else if (newyearScreen && newyearScreen.classList.contains('active')) {
+            if (e.key === 'Escape') {
+                const nyBack = document.getElementById('btn-ny-back');
+                if (nyBack) nyBack.click();
             }
         }
     });
@@ -459,12 +520,23 @@ function switchScreen(fromScreen, toScreen) {
 
 // Open and load a specific section
 async function openSection(sectionKey) {
-    currentSectionKey = sectionKey;
     const section = SECTIONS[sectionKey];
     if (!section) return;
 
+    if (section.locked) {
+        showSealedToast(`${section.title} is sealed — open Newyear Fantasy ✦`);
+        return;
+    }
+
+    currentSectionKey = sectionKey;
+
     if (section.isBook) {
         openCosmicBook();
+        return;
+    }
+
+    if (section.isNewyear) {
+        openNewyearFantasy();
         return;
     }
 
@@ -821,6 +893,10 @@ let isSoundMuted = false;
 let isCosmicStarsInitialized = false;
 
 function openCosmicBook() {
+    if (SECTIONS.cosmic_love.locked) {
+        showSealedToast("The Cosmic Love Edition is sealed — open Newyear Fantasy ✦");
+        return;
+    }
     if (navControls) navControls.classList.add('hidden');
     switchScreen(sectionsScreen, bookScreen);
     try {
@@ -1106,4 +1182,397 @@ function initCosmicStars() {
     }
 
     requestAnimationFrame(animateDust);
+}
+
+
+// ==========================================
+// NEWYEAR FANTASY — 2027 WISHING EXPERIENCE
+// ==========================================
+const NY_LETTER_LINES = [
+    { text: "My Dearest Love,", cls: "salutation" },
+    { text: "As we stand at the edge of 2026 — remembering every color of March, every laugh, every quiet glance, right down to December's last sunset —", cls: "" },
+    { text: "I realize the best part of this whole year wasn't any place we went, but having you beside me through all of it.", cls: "" },
+    { text: "May 2027 bring us softer mornings, louder laughter, braver dreams, and a thousand moments that feel just like home.", cls: "" },
+    { text: "Thank you for being my peace, my favorite memory, and my forever.", cls: "" },
+    { text: "Happy New Year, my love.", cls: "salutation" },
+    { text: "— Always yours ✦", cls: "signature" }
+];
+
+const NY_TEASE_LINES = [
+    "Nice try… the button is shy today 😉",
+    "Are you really sure about that?",
+    "Look how warmly Yes is waiting for you…",
+    "Pretty please with fireworks on top? ✦",
+    "Even the stars voted Yes."
+];
+
+let isNewyearInit = false;
+let isNyEnvelopeOpened = false;
+let isNyLetterDone = false;
+let nyTypingTimers = [];
+let nyScrollTimer = null;
+let nyNoAttempts = 0;
+let nyLastDodgeTs = 0;
+let nyFireworksBurstFn = null;
+
+function openNewyearFantasy() {
+    if (navControls) navControls.classList.add('hidden');
+    [introScreen, sectionsScreen, galleryScreen, bookScreen].forEach(s => {
+        if (s) s.classList.remove('active');
+    });
+    if (newyearScreen) {
+        setTimeout(() => newyearScreen.classList.add('active'), 120);
+    }
+
+    if (!isNewyearInit) {
+        initNewyearPage();
+        isNewyearInit = true;
+    }
+
+    const scroll = document.getElementById('ny-scroll');
+    if (scroll) scroll.scrollTop = 0;
+
+    try {
+        if (window.location.hash !== '#newyear') {
+            history.replaceState(null, '', '#newyear');
+        }
+    } catch (e) {}
+
+    if (nyFireworksBurstFn) {
+        setTimeout(() => nyFireworksBurstFn(2), 450);
+    }
+}
+
+function initNewyearPage() {
+    const nyBack = document.getElementById('btn-ny-back');
+    const nySound = document.getElementById('btn-ny-sound');
+    const nyVideo = document.getElementById('ny-video');
+    const envBtn = document.getElementById('ny-envelope-btn');
+    const envStage = document.getElementById('ny-envelope-stage');
+    const envHint = document.getElementById('ny-env-hint');
+    const letterCard = document.getElementById('ny-letter-card');
+    const letterLinesEl = document.getElementById('ny-letter-lines');
+    const letterTapHint = document.getElementById('ny-letter-tap-hint');
+    const questionCard = document.getElementById('ny-question-card');
+    const yesBtn = document.getElementById('ny-btn-yes');
+    const noBtn = document.getElementById('ny-btn-no');
+    const arena = document.getElementById('ny-btn-arena');
+    const teaseEl = document.getElementById('ny-q-tease');
+    const yesResult = document.getElementById('ny-yes-result');
+    const videoSection = document.getElementById('ny-video-section');
+
+    initNewyearFireworks();
+
+    if (nyBack) {
+        nyBack.addEventListener('click', () => {
+            if (nyVideo) nyVideo.pause();
+            if (nyScrollTimer) {
+                clearTimeout(nyScrollTimer);
+                nyScrollTimer = null;
+            }
+            switchScreen(newyearScreen, sectionsScreen);
+            currentSectionKey = null;
+            try {
+                if (window.location.hash) {
+                    history.replaceState(null, '', window.location.pathname);
+                }
+            } catch (e) {}
+        });
+    }
+
+    if (nySound) {
+        nySound.addEventListener('click', () => {
+            isSoundMuted = !isSoundMuted;
+            nySound.classList.toggle('muted', isSoundMuted);
+            if (btnSoundToggle) btnSoundToggle.classList.toggle('muted', isSoundMuted);
+        });
+    }
+
+    // Act 1 -> Open sealed envelope
+    if (envBtn) {
+        envBtn.addEventListener('click', () => {
+            if (isNyEnvelopeOpened) return;
+            isNyEnvelopeOpened = true;
+            playPageChime();
+            envBtn.classList.add('opened');
+            if (envHint) envHint.style.opacity = '0';
+            if (nyFireworksBurstFn) nyFireworksBurstFn(3);
+
+            setTimeout(() => {
+                envBtn.classList.add('collapsed');
+            }, 950);
+
+            setTimeout(() => {
+                if (envStage) envStage.classList.add('hidden-section');
+                if (letterCard) letterCard.classList.remove('hidden-section');
+                typeNewyearLetter(letterLinesEl, letterTapHint, questionCard);
+            }, 1350);
+        });
+    }
+
+    // Tap letter to instantly finish typing (keep selectable once done)
+    if (letterCard) {
+        letterCard.addEventListener('click', () => {
+            if (isNyLetterDone) return;
+            finishNewyearLetter(letterLinesEl, letterTapHint, questionCard);
+        });
+    }
+
+    // Act 3 -> Playful growing "Yes" / drifting "No" (strictly clamped inside arena)
+    const dodgeNoButton = (e) => {
+        if (e) e.preventDefault();
+        if (!noBtn || !yesBtn || !arena) return;
+        const now = Date.now();
+        if (now - nyLastDodgeTs < 140) return;
+        nyLastDodgeTs = now;
+        nyNoAttempts++;
+
+        const arenaWidth = arena.clientWidth;
+        const arenaHeight = arena.clientHeight;
+        const btnW = noBtn.offsetWidth || 84;
+        const btnH = noBtn.offsetHeight || 40;
+        const pad = 8;
+
+        // Place absolutely on first dodge so it never clips outside #ny-btn-arena
+        if (noBtn.style.position !== 'absolute') {
+            noBtn.style.position = 'absolute';
+            noBtn.style.margin = '0';
+            noBtn.style.transform = 'none';
+        }
+
+        const shrink = Math.max(0.72, 1 - nyNoAttempts * 0.045);
+        const effW = btnW * shrink;
+        const effH = btnH * shrink;
+        const minX = pad;
+        const maxX = Math.max(pad, arenaWidth - effW - pad);
+        const minY = pad;
+        const maxY = Math.max(pad, arenaHeight - effH - pad);
+
+        // Pick a spot away from the center where Yes sits when space allows
+        let x = minX + Math.random() * (maxX - minX);
+        let y = minY + Math.random() * (maxY - minY);
+        if (maxX - minX > 80) {
+            const yesRect = yesBtn.getBoundingClientRect();
+            const arenaRect = arena.getBoundingClientRect();
+            const yesCx = (yesRect.left - arenaRect.left) + yesRect.width / 2;
+            for (let attempt = 0; attempt < 6; attempt++) {
+                const candX = minX + Math.random() * (maxX - minX);
+                const candY = minY + Math.random() * (maxY - minY);
+                if (Math.abs((candX + effW / 2) - yesCx) > yesRect.width * 0.58) {
+                    x = candX;
+                    y = candY;
+                    break;
+                }
+            }
+        }
+
+        noBtn.style.left = `${x.toFixed(1)}px`;
+        noBtn.style.top = `${y.toFixed(1)}px`;
+        noBtn.style.transformOrigin = 'top left';
+        noBtn.style.transform = `scale(${shrink.toFixed(2)})`;
+
+        // Grow Yes smoothly (capped nicely so it never overflows mobile screens)
+        const yesScale = Math.min(1.52, 1 + nyNoAttempts * 0.1);
+        yesBtn.style.transform = `scale(${yesScale.toFixed(2)})`;
+
+        if (teaseEl) {
+            teaseEl.textContent = NY_TEASE_LINES[(nyNoAttempts - 1) % NY_TEASE_LINES.length];
+        }
+    };
+
+    if (noBtn) {
+        noBtn.addEventListener('mouseenter', dodgeNoButton);
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        noBtn.addEventListener('click', dodgeNoButton);
+    }
+
+    if (yesBtn) {
+        yesBtn.addEventListener('click', () => {
+            playPageChime();
+            setTimeout(() => playPageChime(), 220);
+            if (nyFireworksBurstFn) {
+                nyFireworksBurstFn(5);
+                setTimeout(() => nyFireworksBurstFn(4), 900);
+            }
+            if (arena) arena.classList.add('hidden');
+            if (teaseEl) teaseEl.textContent = '';
+            if (yesResult) yesResult.classList.remove('hidden');
+
+            if (nyScrollTimer) clearTimeout(nyScrollTimer);
+            nyScrollTimer = setTimeout(() => {
+                nyScrollTimer = null;
+                if (videoSection && newyearScreen && newyearScreen.classList.contains('active')) {
+                    videoSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 1450);
+        });
+    }
+}
+
+function clearNyTypingTimers() {
+    nyTypingTimers.forEach(t => clearTimeout(t));
+    nyTypingTimers = [];
+}
+
+function typeNewyearLetter(container, tapHint, questionCard) {
+    if (!container) return;
+    clearNyTypingTimers();
+    container.innerHTML = '';
+
+    const lineEls = NY_LETTER_LINES.map(item => {
+        const p = document.createElement('p');
+        p.className = `ny-typed-line ${item.cls}`.trim();
+        container.appendChild(p);
+        return { el: p, text: item.text };
+    });
+
+    const cursor = document.createElement('span');
+    cursor.className = 'ny-cursor';
+
+    let elapsed = 220;
+    lineEls.forEach(({ el, text }, lineIdx) => {
+        const startT = elapsed;
+        nyTypingTimers.push(setTimeout(() => {
+            el.classList.add('visible');
+            el.appendChild(cursor);
+        }, startT));
+
+        for (let c = 1; c <= text.length; c++) {
+            const sliceText = text.slice(0, c);
+            const t = startT + c * 28;
+            nyTypingTimers.push(setTimeout(() => {
+                el.textContent = sliceText;
+                el.appendChild(cursor);
+            }, t));
+        }
+
+        elapsed = startT + text.length * 28 + 380;
+
+        if (lineIdx === lineEls.length - 1) {
+            nyTypingTimers.push(setTimeout(() => {
+                isNyLetterDone = true;
+                cursor.remove();
+                if (tapHint) tapHint.style.opacity = '0';
+                if (questionCard) questionCard.classList.remove('hidden-section');
+            }, elapsed + 160));
+        }
+    });
+}
+
+function finishNewyearLetter(container, tapHint, questionCard) {
+    if (!container) return;
+    isNyLetterDone = true;
+    clearNyTypingTimers();
+    container.innerHTML = '';
+    NY_LETTER_LINES.forEach(item => {
+        const p = document.createElement('p');
+        p.className = `ny-typed-line visible ${item.cls}`.trim();
+        p.textContent = item.text;
+        container.appendChild(p);
+    });
+    if (tapHint) tapHint.style.opacity = '0';
+    if (questionCard) questionCard.classList.remove('hidden-section');
+}
+
+function initNewyearFireworks() {
+    const canvas = document.getElementById('newyear-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+    window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    });
+
+    const stars = Array.from({ length: window.innerWidth < 600 ? 34 : 58 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.5 + 0.5,
+        a: Math.random() * 0.5 + 0.15,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.002 + 0.0008
+    }));
+
+    const sparks = [];
+    const palettes = [
+        [255, 224, 162],
+        [248, 196, 186],
+        [255, 238, 198],
+        [232, 188, 138]
+    ];
+
+    function launchBurst(cx, cy) {
+        const col = palettes[Math.floor(Math.random() * palettes.length)];
+        const count = window.innerWidth < 600 ? 28 : 42;
+        for (let i = 0; i < count; i++) {
+            const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+            const spd = (Math.random() * 2.2 + 1.1) * (window.innerWidth < 600 ? 0.85 : 1.1);
+            sparks.push({
+                x: cx,
+                y: cy,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                life: 1.0,
+                decay: Math.random() * 0.009 + 0.008,
+                size: Math.random() * 2.1 + 1.0,
+                col
+            });
+        }
+    }
+
+    nyFireworksBurstFn = (n = 2) => {
+        for (let i = 0; i < n; i++) {
+            setTimeout(() => {
+                launchBurst(
+                    w * (0.14 + Math.random() * 0.72),
+                    h * (0.12 + Math.random() * 0.36)
+                );
+            }, i * 320);
+        }
+    };
+
+    setInterval(() => {
+        if (newyearScreen && newyearScreen.classList.contains('active')) {
+            launchBurst(w * (0.12 + Math.random() * 0.76), h * (0.10 + Math.random() * 0.38));
+        }
+    }, 2900);
+
+    function animate(t) {
+        requestAnimationFrame(animate);
+        if (!newyearScreen || !newyearScreen.classList.contains('active')) return;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Twinkling champagne dust stars
+        for (const s of stars) {
+            const tw = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+            ctx.fillStyle = `rgba(248, 224, 178, ${s.a * tw})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Fireworks sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+            const p = sparks[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.022;
+            p.vx *= 0.988;
+            p.vy *= 0.988;
+            p.life -= p.decay;
+            if (p.life <= 0) {
+                sparks.splice(i, 1);
+                continue;
+            }
+            const [r, g, b] = p.col;
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${Math.max(0, p.life)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * (0.5 + 0.5 * p.life), 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+    requestAnimationFrame(animate);
 }
