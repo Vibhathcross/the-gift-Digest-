@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2.7">
+    <link rel="stylesheet" href="style.css?v=2.8">
 </head>
 <body>
 
@@ -427,14 +427,15 @@
                             </div>
                         </div>
 
-                        <a class="ny-download-btn" href="media/newyear_fantasy.mp4?v=2.7" download="Monthly_Colophon_2026_NewYear_2027.mp4">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <a id="ny-download-btn" class="ny-download-btn" href="media/newyear_fantasy.mp4?v=2.7" download="Monthly_Colophon_2026_NewYear_2027.mp4" data-video-url="media/newyear_fantasy.mp4?v=2.7" data-filename="Monthly_Colophon_2026_NewYear_2027.mp4">
+                            <svg id="ny-download-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="7 10 12 15 17 10"></polyline>
                                 <line x1="12" y1="15" x2="12" y2="3"></line>
                             </svg>
-                            <span>Save Keepsake Video</span>
+                            <span id="ny-download-label">Save Keepsake Video</span>
                         </a>
+                        <p id="ny-download-hint" class="ny-download-hint" aria-live="polite"></p>
                     </section>
 
                     <footer class="ny-footer-note">✦ &nbsp; Sealed with love for 2027 &nbsp; ✦</footer>
@@ -470,6 +471,6 @@
     <!-- Subtle Sealed Collection Notice -->
     <div id="sealed-toast" class="sealed-toast" role="status" aria-live="polite"></div>
 
-    <script src="script.js?v=2.7"></script>
+    <script src="script.js?v=2.8"></script>
 </body>
 </html>

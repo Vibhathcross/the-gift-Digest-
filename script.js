@@ -1407,6 +1407,151 @@ function initNewyearPage() {
             }, 1450);
         });
     }
+
+    initNewyearDownloadButton();
+}
+
+function initNewyearDownloadButton() {
+    const dlBtn = document.getElementById('ny-download-btn');
+    const dlLabel = document.getElementById('ny-download-label');
+    const dlHint = document.getElementById('ny-download-hint');
+    if (!dlBtn || !dlLabel) return;
+
+    const videoUrl = dlBtn.getAttribute('data-video-url') || dlBtn.getAttribute('href');
+    const fileName = dlBtn.getAttribute('data-filename') || dlBtn.getAttribute('download') || 'Monthly_Colophon_2026_NewYear_2027.mp4';
+    let cachedBlob = null;
+    let cachedFile = null;
+    let isDownloading = false;
+
+    const isIOSLike = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    const canShareFile = (file) => {
+        try {
+            return Boolean(file && navigator.canShare && navigator.canShare({ files: [file] }));
+        } catch (e) {
+            return false;
+        }
+    };
+
+    const triggerBlobDownload = (blob) => {
+        const blobUrl = URL.createObjectURL(blob);
+        const tempLink = document.createElement('a');
+        tempLink.href = blobUrl;
+        tempLink.download = fileName;
+        tempLink.rel = 'noopener';
+        tempLink.style.display = 'none';
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    };
+
+    const fetchVideoWithProgress = async () => {
+        const res = await fetch(videoUrl, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const total = parseInt(res.headers.get('content-length') || '0', 10);
+        if (!res.body || !res.body.getReader || !total) {
+            dlLabel.textContent = 'Preparing Film…';
+            return await res.blob();
+        }
+
+        const reader = res.body.getReader();
+        const chunks = [];
+        let received = 0;
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.byteLength;
+            const pct = Math.min(99, Math.round((received / total) * 100));
+            dlBtn.style.setProperty('--dl-pct', `${pct}%`);
+            dlLabel.textContent = `Saving… ${pct}%`;
+        }
+
+        return new Blob(chunks, { type: 'video/mp4' });
+    };
+
+    dlBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (isDownloading) return;
+
+        // If already cached on iOS and native Share Sheet supports saving video to Photos
+        if (cachedFile && isIOSLike() && canShareFile(cachedFile)) {
+            try {
+                await navigator.share({
+                    files: [cachedFile],
+                    title: 'Monthly Colophon 2026 & New Year 2027'
+                });
+                if (dlHint) dlHint.textContent = 'Saved from your Share Sheet ✦';
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                // Fall through to standard blob download if share wasn't completed
+            }
+        }
+
+        if (cachedBlob) {
+            triggerBlobDownload(cachedBlob);
+            dlLabel.textContent = 'Saved Again ✦';
+            if (dlHint) dlHint.textContent = 'Check your Downloads folder';
+            setTimeout(() => {
+                dlLabel.textContent = isIOSLike() && canShareFile(cachedFile) ? 'Tap to Save to Photos' : 'Save Keepsake Video';
+            }, 2200);
+            return;
+        }
+
+        isDownloading = true;
+        dlBtn.classList.add('is-loading');
+        dlBtn.classList.remove('is-ready');
+        dlBtn.style.setProperty('--dl-pct', '0%');
+        dlLabel.textContent = 'Preparing Film…';
+        if (dlHint) dlHint.textContent = 'Downloading full HD keepsake (7.2 MB)…';
+
+        try {
+            const blob = await fetchVideoWithProgress();
+            cachedBlob = blob;
+            try {
+                cachedFile = new File([blob], fileName, { type: 'video/mp4' });
+            } catch (err) {
+                cachedFile = null;
+            }
+
+            dlBtn.classList.remove('is-loading');
+            dlBtn.classList.add('is-ready');
+            dlBtn.style.setProperty('--dl-pct', '100%');
+
+            if (isIOSLike() && canShareFile(cachedFile)) {
+                dlLabel.textContent = 'Tap to Save to Photos';
+                if (dlHint) dlHint.textContent = 'Ready — tap once more and pick "Save Video"';
+            } else {
+                triggerBlobDownload(blob);
+                dlLabel.textContent = 'Video Saved ✦';
+                if (dlHint) dlHint.textContent = 'Check your Downloads folder to watch & share';
+                setTimeout(() => {
+                    dlLabel.textContent = 'Save Keepsake Video';
+                    dlBtn.classList.remove('is-ready');
+                }, 3200);
+            }
+        } catch (err) {
+            console.warn('Blob download fallback:', err);
+            dlBtn.classList.remove('is-loading', 'is-ready');
+            dlLabel.textContent = 'Save Keepsake Video';
+            if (dlHint) dlHint.textContent = 'Opening video directly — tap ⋮ or Share → Save';
+            const fallback = document.createElement('a');
+            fallback.href = videoUrl;
+            fallback.download = fileName;
+            fallback.target = '_blank';
+            fallback.rel = 'noopener';
+            document.body.appendChild(fallback);
+            fallback.click();
+            document.body.removeChild(fallback);
+        } finally {
+            isDownloading = false;
+        }
+    });
 }
 
 function clearNyTypingTimers() {

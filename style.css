@@ -2511,11 +2511,15 @@ html, body {
 }
 
 .ny-download-btn {
+    position: relative;
+    overflow: hidden;
     margin-top: 1.3rem;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
-    padding: 0.6rem 1.45rem;
+    min-width: 228px;
+    padding: 0.65rem 1.5rem;
     border-radius: 999px;
     border: 1px solid rgba(232, 194, 140, 0.5);
     background: rgba(42, 18, 28, 0.78);
@@ -2526,6 +2530,7 @@ html, body {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     text-decoration: none;
+    cursor: pointer;
     transition: all 0.3s ease;
 }
 
@@ -2534,6 +2539,34 @@ html, body {
     border-color: #f8dda8;
     color: #fffaf0;
     transform: translateY(-2px);
+}
+
+.ny-download-btn.is-loading {
+    pointer-events: none;
+    border-color: rgba(242, 206, 148, 0.78);
+    background: linear-gradient(
+        90deg,
+        rgba(156, 56, 74, 0.78) var(--dl-pct, 0%),
+        rgba(42, 18, 28, 0.85) var(--dl-pct, 0%)
+    );
+    transform: none;
+}
+
+.ny-download-btn.is-ready {
+    border-color: rgba(246, 218, 168, 0.9);
+    background: linear-gradient(135deg, rgba(134, 44, 62, 0.92), rgba(184, 136, 76, 0.86));
+    color: #fffaf0;
+}
+
+.ny-download-hint {
+    min-height: 1.15rem;
+    margin-top: 0.55rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.88rem;
+    color: rgba(232, 204, 170, 0.82);
+    text-align: center;
+    letter-spacing: 0.02em;
 }
 
 .ny-footer-note {
