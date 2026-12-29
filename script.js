@@ -22,7 +22,8 @@ const SECTIONS = {
             "colophon/08-august.jpeg",
             "colophon/09-september.jpeg",
             "colophon/10-october.jpg",
-            "colophon/11-november.jpg"
+            "colophon/11-november.jpg",
+            "colophon/12-december.jpg"
         ]
     },
     important_memories: {
@@ -80,16 +81,177 @@ const bookTapNext = document.getElementById('book-tap-next');
 const btnSoundToggle = document.getElementById('btn-sound-toggle');
 const bookPagesStack = document.getElementById('book-pages-stack');
 
+// Old-money romantic password gate (SHA-256 hash stored instead of plaintext)
+const PASSCODE_HASH = "0741d778caf60eb3f7654af5c4db499d9e411bf943e946f63c5f290d01963054";
+const UNLOCK_STORAGE_KEY = "loveGalleryUnlocked";
+
+function isUnlocked() {
+    try {
+        return sessionStorage.getItem(UNLOCK_STORAGE_KEY) === "1";
+    } catch (e) {
+        return false;
+    }
+}
+
+async function sha256Hex(str) {
+    if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    return "";
+}
+
+function initLockScreen() {
+    const lockScreen = document.getElementById("lock-screen");
+    if (!lockScreen) {
+        checkDirectRoute();
+        return;
+    }
+
+    if (isUnlocked()) {
+        lockScreen.classList.add("hidden-immediately");
+        checkDirectRoute();
+        return;
+    }
+
+    initLockDust();
+
+    const form = document.getElementById("lock-form");
+    const input = document.getElementById("lock-input");
+    const inputWrap = document.getElementById("lock-input-wrap");
+    const errorEl = document.getElementById("lock-error");
+    const visBtn = document.getElementById("lock-toggle-vis");
+    const eyeOpen = document.getElementById("icon-eye-open");
+    const eyeClosed = document.getElementById("icon-eye-closed");
+
+    if (visBtn && input) {
+        visBtn.addEventListener("click", () => {
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            if (eyeOpen) eyeOpen.classList.toggle("hidden", show);
+            if (eyeClosed) eyeClosed.classList.toggle("hidden", !show);
+            input.focus();
+        });
+    }
+
+    if (input) {
+        input.addEventListener("input", () => {
+            if (errorEl) errorEl.classList.remove("visible");
+        });
+        setTimeout(() => {
+            try { input.focus({ preventScroll: true }); } catch (e) {}
+        }, 450);
+    }
+
+    let isChecking = false;
+    if (form && input) {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (isChecking) return;
+            const value = input.value.trim().toLowerCase();
+            if (!value) {
+                if (errorEl) {
+                    errorEl.textContent = "Please whisper the secret word first";
+                    errorEl.classList.add("visible");
+                }
+                triggerShake(inputWrap);
+                return;
+            }
+
+            isChecking = true;
+            const digest = await sha256Hex(value);
+            isChecking = false;
+
+            if (digest === PASSCODE_HASH) {
+                playPageChime();
+                try { sessionStorage.setItem(UNLOCK_STORAGE_KEY, "1"); } catch (err) {}
+                input.blur();
+                lockScreen.classList.add("unlocking");
+                setTimeout(() => {
+                    lockScreen.classList.add("unlocked");
+                    checkDirectRoute();
+                }, 420);
+                setTimeout(() => {
+                    lockScreen.classList.add("hidden-immediately");
+                }, 1350);
+            } else {
+                if (errorEl) {
+                    errorEl.textContent = "That word does not open this seal — try again";
+                    errorEl.classList.add("visible");
+                }
+                input.value = "";
+                triggerShake(inputWrap);
+                input.focus();
+            }
+        });
+    }
+}
+
+function triggerShake(el) {
+    if (!el) return;
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+}
+
+function initLockDust() {
+    const canvas = document.getElementById("lock-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+    window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    });
+
+    const motes = [];
+    const count = window.innerWidth < 600 ? 22 : 38;
+    for (let i = 0; i < count; i++) {
+        motes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.8 + 0.5,
+            a: Math.random() * 0.42 + 0.12,
+            vy: Math.random() * 0.2 + 0.06,
+            phase: Math.random() * Math.PI * 2,
+            amp: Math.random() * 0.3 + 0.1,
+            color: Math.random() > 0.3 ? "rgba(238, 206, 152," : "rgba(238, 184, 186,"
+        });
+    }
+
+    const lockScreen = document.getElementById("lock-screen");
+    function draw(t) {
+        if (!lockScreen || lockScreen.classList.contains("hidden-immediately")) return;
+        ctx.clearRect(0, 0, width, height);
+        for (const m of motes) {
+            m.y -= m.vy;
+            m.x += Math.sin(t * 0.0005 + m.phase) * m.amp;
+            if (m.y < -10) { m.y = height + 10; m.x = Math.random() * width; }
+            const twinkle = 0.65 + 0.35 * Math.sin(t * 0.0014 + m.phase);
+            ctx.fillStyle = `${m.color} ${m.a * twinkle})`;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+}
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
     initAmbientParticles();
     setupEventListeners();
-    checkDirectRoute();
+    initLockScreen();
 });
 
 // Window hash change support (allows back/forward browser navigation)
 window.addEventListener('hashchange', () => {
-    checkDirectRoute();
+    if (isUnlocked()) {
+        checkDirectRoute();
+    }
 });
 
 // Check if URL has a direct link to a section (e.g. #cosmic or ?section=cosmic)
@@ -213,6 +375,7 @@ function setupEventListeners() {
 
     // Keyboard support
     document.addEventListener('keydown', (e) => {
+        if (!isUnlocked()) return;
         if (galleryScreen.classList.contains('active')) {
             if (e.key === 'ArrowRight' || e.key === ' ') {
                 e.preventDefault();
@@ -246,6 +409,7 @@ function setupEventListeners() {
     }, { passive: true });
 
     document.addEventListener('touchend', (e) => {
+        if (!isUnlocked()) return;
         const deltaX = e.changedTouches[0].screenX - touchStartX;
         const deltaY = e.changedTouches[0].screenY - touchStartY;
 
