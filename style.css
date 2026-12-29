@@ -2794,3 +2794,328 @@ html, body {
     opacity: 1;
     transform: translate(-50%, 0);
 }
+
+/* ==========================================
+   OLD-MONEY MIDNIGHT COUNTDOWN GATE (2027)
+   ========================================== */
+#newyear-screen.ny-is-counting-down #ny-scroll {
+    display: none !important;
+}
+
+.ny-countdown-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: max(4.6rem, calc(env(safe-area-inset-top) + 3.8rem)) 1.25rem max(2.2rem, env(safe-area-inset-bottom));
+    background:
+        radial-gradient(ellipse at 50% 24%, rgba(108, 36, 56, 0.52) 0%, rgba(28, 12, 20, 0.92) 52%, #0c0509 100%);
+    opacity: 1;
+    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#newyear-screen.ny-is-counting-down .ny-countdown-gate {
+    display: flex;
+}
+
+.ny-countdown-gate.is-revealing {
+    display: flex;
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+}
+
+.ny-cd-frame-outer {
+    position: fixed;
+    inset: max(18px, calc(env(safe-area-inset-top) + 10px)) 18px max(18px, calc(env(safe-area-inset-bottom) + 10px)) 18px;
+    border: 1px solid rgba(232, 196, 142, 0.34);
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.ny-cd-frame-outer::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(232, 196, 142, 0.16);
+    border-radius: 4px;
+}
+
+.ny-cd-diamond {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #e6bf80;
+    transform: rotate(45deg);
+    box-shadow: 0 0 12px rgba(232, 190, 126, 0.6);
+}
+
+.ny-cd-diamond.tl { top: -4px; left: -4px; }
+.ny-cd-diamond.tr { top: -4px; right: -4px; }
+.ny-cd-diamond.bl { bottom: -4px; left: -4px; }
+.ny-cd-diamond.br { bottom: -4px; right: -4px; }
+
+.ny-cd-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 640px;
+    text-align: center;
+    padding: 1.6rem 1.2rem;
+    animation: fadeInSoft 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ny-cd-eyebrow {
+    font-family: var(--font-sans);
+    font-size: clamp(0.6rem, 1.8vw, 0.72rem);
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(232, 198, 148, 0.84);
+    margin-bottom: 1.4rem;
+}
+
+.ny-watch-crest {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    margin: 0 auto 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ny-watch-halo {
+    position: absolute;
+    inset: -18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(226, 184, 124, 0.28) 0%, rgba(158, 52, 72, 0.16) 44%, transparent 72%);
+    animation: sealBreath 3.6s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.ny-watch-crown {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 7px;
+    border-radius: 3px 3px 1px 1px;
+    background: linear-gradient(180deg, #f6e0b8 0%, #b88a4a 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.ny-watch-svg {
+    position: relative;
+    z-index: 2;
+    filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+}
+
+#ny-watch-hour,
+#ny-watch-min,
+#ny-watch-sec {
+    transform-origin: 44px 44px;
+}
+
+#ny-watch-sec {
+    transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.ny-cd-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.2rem, 7vw, 3.85rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.12;
+    background: linear-gradient(110deg, #f9e9cc 10%, #e4b979 45%, #fff6e6 60%, #c89752 92%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: goldTextShimmer 6.5s linear infinite;
+    filter: drop-shadow(0 4px 18px rgba(226, 178, 118, 0.25));
+}
+
+@keyframes goldTextShimmer {
+    0% { background-position: 200% center; }
+    100% { background-position: -200% center; }
+}
+
+.ny-cd-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    max-width: 240px;
+    margin: 0.85rem auto 0.9rem;
+    color: #e4b876;
+    font-size: 0.78rem;
+}
+
+.ny-cd-divider::before,
+.ny-cd-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(228, 184, 118, 0.6), transparent);
+}
+
+.ny-cd-subtitle {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1rem, 2.6vw, 1.24rem);
+    color: rgba(238, 218, 194, 0.88);
+    max-width: 460px;
+    margin: 0 auto 2rem;
+    line-height: 1.5;
+}
+
+.ny-cd-grid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.35rem, 1.6vw, 0.85rem);
+    margin: 0 auto;
+}
+
+.ny-cd-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.ny-cd-plaque {
+    position: relative;
+    width: clamp(66px, 17vw, 112px);
+    height: clamp(78px, 19vw, 124px);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        linear-gradient(180deg, rgba(66, 26, 38, 0.88) 0%, rgba(30, 12, 20, 0.94) 50%, rgba(22, 8, 15, 0.98) 100%);
+    border: 1px solid rgba(232, 194, 140, 0.52);
+    box-shadow:
+        0 16px 34px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 236, 204, 0.22),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+/* Classic split-flap hairline crease */
+.ny-cd-plaque::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.45), rgba(232, 194, 140, 0.14), transparent);
+    pointer-events: none;
+}
+
+.ny-cd-plaque.is-seconds {
+    border-color: rgba(242, 206, 148, 0.78);
+    box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.56),
+        0 0 22px rgba(226, 180, 118, 0.18),
+        inset 0 1px 0 rgba(255, 238, 208, 0.28);
+}
+
+.ny-cd-num {
+    font-family: var(--font-serif);
+    font-size: clamp(2.1rem, 6.2vw, 3.8rem);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: #fbf0dc;
+    text-shadow: 0 2px 14px rgba(238, 192, 128, 0.28);
+    display: inline-block;
+    transform-origin: center;
+}
+
+.ny-cd-num.tick-pop {
+    animation: nyTickFlip 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes nyTickFlip {
+    0% { opacity: 0.35; transform: rotateX(62deg) scale(0.92); filter: brightness(1.35); }
+    100% { opacity: 1; transform: rotateX(0deg) scale(1); filter: brightness(1); }
+}
+
+.ny-cd-sep {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 4.4vw, 2.6rem);
+    color: rgba(232, 194, 140, 0.65);
+    margin-bottom: 1.55rem;
+    animation: nyColonPulse 1s ease-in-out infinite;
+}
+
+@keyframes nyColonPulse {
+    0%, 100% { opacity: 0.85; }
+    50% { opacity: 0.28; }
+}
+
+.ny-cd-label {
+    font-family: var(--font-sans);
+    font-size: clamp(0.56rem, 1.5vw, 0.68rem);
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(228, 196, 152, 0.78);
+}
+
+.ny-cd-progress-track {
+    width: min(360px, 78vw);
+    height: 2px;
+    margin: 1.9rem auto 1.15rem;
+    border-radius: 999px;
+    background: rgba(232, 196, 142, 0.16);
+    overflow: hidden;
+}
+
+.ny-cd-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #8c2c3e 0%, #e4b876 70%, #fff0d0 100%);
+    box-shadow: 0 0 10px rgba(236, 194, 134, 0.55);
+    transition: width 0.25s linear;
+}
+
+.ny-cd-note {
+    font-family: var(--font-sans);
+    font-size: clamp(0.56rem, 1.5vw, 0.64rem);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(212, 184, 148, 0.55);
+}
+
+@media (max-width: 600px) {
+    .ny-countdown-gate {
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+    }
+
+    .ny-cd-frame-outer {
+        inset: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) 12px;
+    }
+
+    .ny-cd-card {
+        padding: 0.8rem 0.2rem;
+    }
+
+    .ny-watch-crest {
+        transform: scale(0.88);
+        margin-bottom: 0.9rem;
+    }
+
+    .ny-cd-subtitle {
+        margin-bottom: 1.5rem;
+    }
+}

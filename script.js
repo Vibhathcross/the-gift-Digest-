@@ -1208,14 +1208,120 @@ const NY_TEASE_LINES = [
     "Even the stars voted Yes."
 ];
 
+// Target reveal instant: January 1, 2027, 12:00:00 AM local time
+const NEWYEAR_UNLOCK_AT = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+
 let isNewyearInit = false;
 let isNyEnvelopeOpened = false;
 let isNyLetterDone = false;
+let isNyUnlockedByClock = false;
 let nyTypingTimers = [];
 let nyScrollTimer = null;
+let nyCountdownTimer = null;
 let nyNoAttempts = 0;
 let nyLastDodgeTs = 0;
 let nyFireworksBurstFn = null;
+
+function isPastNewyearMidnight() {
+    return Date.now() >= NEWYEAR_UNLOCK_AT;
+}
+
+function stopNyCountdown() {
+    if (nyCountdownTimer) {
+        clearInterval(nyCountdownTimer);
+        nyCountdownTimer = null;
+    }
+}
+
+function updateNyCountdownUI(animateReveal = false) {
+    const gate = document.getElementById('ny-countdown-gate');
+    const nyVideo = document.getElementById('ny-video');
+    const now = Date.now();
+    const diff = NEWYEAR_UNLOCK_AT - now;
+
+    if (diff <= 0) {
+        stopNyCountdown();
+        if (!isNyUnlockedByClock) {
+            isNyUnlockedByClock = true;
+            if (animateReveal && gate && newyearScreen) {
+                playPageChime();
+                setTimeout(() => playPageChime(), 260);
+                if (nyFireworksBurstFn) {
+                    nyFireworksBurstFn(5);
+                    setTimeout(() => nyFireworksBurstFn(4), 900);
+                }
+                gate.classList.add('is-revealing');
+                setTimeout(() => {
+                    newyearScreen.classList.remove('ny-is-counting-down');
+                    gate.classList.remove('is-revealing');
+                    const scroll = document.getElementById('ny-scroll');
+                    if (scroll) scroll.scrollTop = 0;
+                }, 850);
+            } else if (newyearScreen) {
+                newyearScreen.classList.remove('ny-is-counting-down');
+            }
+        }
+        return true;
+    }
+
+    isNyUnlockedByClock = false;
+    if (newyearScreen) newyearScreen.classList.add('ny-is-counting-down');
+    if (nyVideo && !nyVideo.paused) nyVideo.pause();
+
+    const totalSec = Math.floor(diff / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+
+    const setDigit = (id, val) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const formatted = String(val).padStart(2, '0');
+        if (el.textContent !== formatted) {
+            el.textContent = formatted;
+            el.classList.remove('tick-pop');
+            void el.offsetWidth;
+            el.classList.add('tick-pop');
+        }
+    };
+
+    setDigit('ny-cd-days', days);
+    setDigit('ny-cd-hours', hours);
+    setDigit('ny-cd-mins', mins);
+    setDigit('ny-cd-secs', secs);
+
+    // Smooth seconds hairline progress bar
+    const secBar = document.getElementById('ny-cd-sec-bar');
+    if (secBar) {
+        secBar.style.width = `${(((59 - secs) / 59) * 100).toFixed(2)}%`;
+    }
+
+    // Antique pocket-watch hands synced to live current time
+    const nowDate = new Date(now);
+    const curS = nowDate.getSeconds();
+    const curM = nowDate.getMinutes() + curS / 60;
+    const curH = (nowDate.getHours() % 12) + curM / 60;
+    const secHand = document.getElementById('ny-watch-sec');
+    const minHand = document.getElementById('ny-watch-min');
+    const hrHand = document.getElementById('ny-watch-hour');
+    if (secHand) secHand.style.transform = `rotate(${curS * 6}deg)`;
+    if (minHand) minHand.style.transform = `rotate(${curM * 6}deg)`;
+    if (hrHand) hrHand.style.transform = `rotate(${curH * 30}deg)`;
+
+    return false;
+}
+
+function startNyCountdownGate() {
+    stopNyCountdown();
+    const alreadyOpen = updateNyCountdownUI(false);
+    if (alreadyOpen) return;
+
+    nyCountdownTimer = setInterval(() => {
+        if (!newyearScreen || !newyearScreen.classList.contains('active')) return;
+        updateNyCountdownUI(true);
+    }, 1000);
+}
 
 function openNewyearFantasy() {
     if (navControls) navControls.classList.add('hidden');
@@ -1231,6 +1337,8 @@ function openNewyearFantasy() {
         isNewyearInit = true;
     }
 
+    startNyCountdownGate();
+
     const scroll = document.getElementById('ny-scroll');
     if (scroll) scroll.scrollTop = 0;
 
@@ -1241,9 +1349,15 @@ function openNewyearFantasy() {
     } catch (e) {}
 
     if (nyFireworksBurstFn) {
-        setTimeout(() => nyFireworksBurstFn(2), 450);
+        setTimeout(() => nyFireworksBurstFn(isPastNewyearMidnight() ? 2 : 1), 450);
     }
 }
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && newyearScreen && newyearScreen.classList.contains('active')) {
+        updateNyCountdownUI(true);
+    }
+});
 
 function initNewyearPage() {
     const nyBack = document.getElementById('btn-ny-back');
@@ -1267,6 +1381,7 @@ function initNewyearPage() {
 
     if (nyBack) {
         nyBack.addEventListener('click', () => {
+            stopNyCountdown();
             if (nyVideo) nyVideo.pause();
             if (nyScrollTimer) {
                 clearTimeout(nyScrollTimer);

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2.11">
+    <link rel="stylesheet" href="style.css?v=2.12">
 </head>
 <body>
 
@@ -317,7 +317,7 @@
         </section>
 
         <!-- 5. Newyear Fantasy — Dedicated 2027 Wishing Experience -->
-        <section id="newyear-screen" class="screen">
+        <section id="newyear-screen" class="screen ny-is-counting-down">
             <canvas id="newyear-canvas" aria-hidden="true"></canvas>
             <div class="ny-vignette" aria-hidden="true"></div>
 
@@ -340,6 +340,87 @@
                     </svg>
                 </button>
             </header>
+
+            <!-- Old-Money Animated Countdown Gate (Hides content until Jan 1, 2027 12:00 AM) -->
+            <div id="ny-countdown-gate" class="ny-countdown-gate" role="timer" aria-live="polite" aria-label="Countdown to New Year 2027">
+                <div class="ny-cd-frame-outer" aria-hidden="true">
+                    <span class="ny-cd-diamond tl"></span>
+                    <span class="ny-cd-diamond tr"></span>
+                    <span class="ny-cd-diamond bl"></span>
+                    <span class="ny-cd-diamond br"></span>
+                </div>
+
+                <div class="ny-cd-card">
+                    <p class="ny-cd-eyebrow">Midnight Unveiling &nbsp;•&nbsp; January 1, 2027</p>
+
+                    <!-- Antique Gold Pocket-Watch Crest with Live Ticking Hand -->
+                    <div class="ny-watch-crest" aria-hidden="true">
+                        <div class="ny-watch-halo"></div>
+                        <div class="ny-watch-crown"></div>
+                        <svg class="ny-watch-svg" viewBox="0 0 88 88" width="84" height="84">
+                            <circle cx="44" cy="44" r="39" fill="rgba(26, 10, 18, 0.82)" stroke="url(#nyGoldGrad)" stroke-width="1.4" />
+                            <circle cx="44" cy="44" r="33" fill="none" stroke="rgba(232, 198, 146, 0.35)" stroke-width="0.9" stroke-dasharray="1.5 5.4" />
+                            <g stroke="#e9c892" stroke-width="1.5" stroke-linecap="round">
+                                <line x1="44" y1="9" x2="44" y2="14" />
+                                <line x1="44" y1="74" x2="44" y2="79" />
+                                <line x1="9" y1="44" x2="14" y2="44" />
+                                <line x1="74" y1="44" x2="79" y2="44" />
+                            </g>
+                            <line id="ny-watch-hour" x1="44" y1="44" x2="44" y2="27" stroke="#f5e2c0" stroke-width="2" stroke-linecap="round" />
+                            <line id="ny-watch-min" x1="44" y1="44" x2="44" y2="20" stroke="#e4bc7f" stroke-width="1.5" stroke-linecap="round" />
+                            <line id="ny-watch-sec" x1="44" y1="48" x2="44" y2="16" stroke="#c84b60" stroke-width="1.15" stroke-linecap="round" />
+                            <circle cx="44" cy="44" r="3" fill="#f3d8a8" />
+                            <defs>
+                                <linearGradient id="nyGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f9e6c0" />
+                                    <stop offset="50%" stop-color="#c99954" />
+                                    <stop offset="100%" stop-color="#8b6232" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <h1 class="ny-cd-title">Awaiting Midnight</h1>
+                    <div class="ny-cd-divider" aria-hidden="true"><span>✦</span></div>
+                    <p class="ny-cd-subtitle">Something sealed with devotion awaits when the clock strikes twelve</p>
+
+                    <div class="ny-cd-grid">
+                        <div class="ny-cd-unit">
+                            <div class="ny-cd-plaque">
+                                <span id="ny-cd-days" class="ny-cd-num">00</span>
+                            </div>
+                            <span class="ny-cd-label">Days</span>
+                        </div>
+                        <span class="ny-cd-sep" aria-hidden="true">:</span>
+                        <div class="ny-cd-unit">
+                            <div class="ny-cd-plaque">
+                                <span id="ny-cd-hours" class="ny-cd-num">00</span>
+                            </div>
+                            <span class="ny-cd-label">Hours</span>
+                        </div>
+                        <span class="ny-cd-sep" aria-hidden="true">:</span>
+                        <div class="ny-cd-unit">
+                            <div class="ny-cd-plaque">
+                                <span id="ny-cd-mins" class="ny-cd-num">00</span>
+                            </div>
+                            <span class="ny-cd-label">Minutes</span>
+                        </div>
+                        <span class="ny-cd-sep" aria-hidden="true">:</span>
+                        <div class="ny-cd-unit">
+                            <div class="ny-cd-plaque is-seconds">
+                                <span id="ny-cd-secs" class="ny-cd-num">00</span>
+                            </div>
+                            <span class="ny-cd-label">Seconds</span>
+                        </div>
+                    </div>
+
+                    <div class="ny-cd-progress-track" aria-hidden="true">
+                        <div id="ny-cd-sec-bar" class="ny-cd-progress-fill"></div>
+                    </div>
+
+                    <p class="ny-cd-note">Unlocks automatically at 12:00 AM &nbsp;·&nbsp; New Year's Day 2027</p>
+                </div>
+            </div>
 
             <!-- Scrollable Romantic Experience -->
             <div class="ny-scroll" id="ny-scroll">
@@ -480,6 +561,6 @@
     <!-- Subtle Sealed Collection Notice -->
     <div id="sealed-toast" class="sealed-toast" role="status" aria-live="polite"></div>
 
-    <script src="script.js?v=2.11"></script>
+    <script src="script.js?v=2.12"></script>
 </body>
 </html>
